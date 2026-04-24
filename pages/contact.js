@@ -179,10 +179,14 @@ export default function Contact() {
                       name="name"
                       value={formData.name}
                       onChange={handleInputChange}
+                      onInput={(e) => {
+                        e.target.value = e.target.value.replace(/[^a-zA-Z\s]/g, '')
+                      }}
                       className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition ${
                         errors.name ? 'border-red-300 bg-red-50' : 'border-gray-300'
                       }`}
                       placeholder="Enter your full name"
+                      pattern="[a-zA-Z\s]{3,}"
                     />
                     {errors.name && (
                       <p className="mt-1 text-sm text-red-600">{errors.name}</p>
@@ -198,10 +202,14 @@ export default function Contact() {
                       name="email"
                       value={formData.email}
                       onChange={handleInputChange}
+                      onInput={(e) => {
+                        e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9@._-]/g, '')
+                      }}
                       className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition ${
                         errors.email ? 'border-red-300 bg-red-50' : 'border-gray-300'
                       }`}
                       placeholder="your.email@example.com"
+                      pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
                     />
                     {errors.email && (
                       <p className="mt-1 text-sm text-red-600">{errors.email}</p>
@@ -218,11 +226,16 @@ export default function Contact() {
                     name="phone"
                     value={formData.phone}
                     onChange={handleInputChange}
+                    onInput={(e) => {
+                      e.target.value = e.target.value.replace(/[^0-9]/g, '')
+                    }}
                     className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition ${
                       errors.phone ? 'border-red-300 bg-red-50' : 'border-gray-300'
                     }`}
                     placeholder="Your 10-digit mobile number"
                     maxLength={10}
+                    pattern="[6-9][0-9]{9}"
+                    inputMode="numeric"
                   />
                   {errors.phone && (
                     <p className="mt-1 text-sm text-red-600">{errors.phone}</p>

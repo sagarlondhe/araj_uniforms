@@ -142,9 +142,13 @@ export default function RequestSchool() {
                     name="schoolName"
                     value={formData.schoolName}
                     onChange={handleChange}
+                    onInput={(e) => {
+                      e.target.value = e.target.value.replace(/[^a-zA-Z0-9\s]/g, '')
+                    }}
                     required
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                     placeholder="Enter school name"
+                    pattern="[a-zA-Z0-9\s]{3,}"
                   />
                 </div>
 
@@ -174,9 +178,13 @@ export default function RequestSchool() {
                     name="classes"
                     value={formData.classes}
                     onChange={handleChange}
+                    onInput={(e) => {
+                      e.target.value = e.target.value.replace(/[^0-9,\s]/g, '')
+                    }}
                     required
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                     placeholder="e.g., 1, 2, 3, 4, 5, 6, 7, 8, 9, 10"
+                    pattern="[0-9,\s]+"
                   />
                   <p className="mt-1 text-sm text-gray-500">Enter class numbers separated by commas</p>
                 </div>
@@ -237,9 +245,13 @@ export default function RequestSchool() {
                     name="contactName"
                     value={formData.contactName}
                     onChange={handleChange}
+                    onInput={(e) => {
+                      e.target.value = e.target.value.replace(/[^a-zA-Z\s]/g, '')
+                    }}
                     required
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                     placeholder="Your name"
+                    pattern="[a-zA-Z\s]{3,}"
                   />
                 </div>
 
@@ -253,10 +265,15 @@ export default function RequestSchool() {
                     name="contactPhone"
                     value={formData.contactPhone}
                     onChange={handleChange}
+                    onInput={(e) => {
+                      e.target.value = e.target.value.replace(/[^0-9]/g, '')
+                    }}
                     required
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                     placeholder="Your 10-digit mobile number"
                     maxLength={10}
+                    pattern="[6-9][0-9]{9}"
+                    inputMode="numeric"
                   />
                 </div>
 
@@ -270,8 +287,12 @@ export default function RequestSchool() {
                     name="contactEmail"
                     value={formData.contactEmail}
                     onChange={handleChange}
+                    onInput={(e) => {
+                      e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9@._-]/g, '')
+                    }}
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                     placeholder="your.email@example.com"
+                    pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
                   />
                 </div>
 

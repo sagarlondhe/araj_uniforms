@@ -9,55 +9,70 @@ export default function Header(){
       <div className="w-full px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link 
+          <a 
             href="/" 
             className="flex items-center space-x-2 group transition-all duration-200"
           >
-            <div className="w-8 h-8 bg-gradient-to-br from-primary-500 to-primary-700 rounded-lg flex items-center justify-center group-hover:scale-105 transition-transform">
-              <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-              </svg>
-            </div>
+            <img 
+              src="/logo.png" 
+              alt="Araj Uniforms Logo" 
+              className="w-12 h-12 object-contain group-hover:scale-105 transition-transform"
+            />
             <span className="text-xl font-bold text-gray-900 group-hover:text-primary-600 transition-colors">
               Araj Uniforms
             </span>
-          </Link>
+          </a>
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-8">
             <Link 
               href="/" 
-              className="text-gray-600 hover:text-primary-600 font-medium transition-colors duration-200 relative group"
+              className="flex items-center space-x-2 text-gray-600 hover:text-primary-600 font-medium transition-colors duration-200 relative group"
             >
-              Home
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+              </svg>
+              <span>Home</span>
               <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary-600 group-hover:w-full transition-all duration-200"></span>
             </Link>
             <Link 
               href="/schools" 
-              className="text-gray-600 hover:text-primary-600 font-medium transition-colors duration-200 relative group"
+              className="flex items-center space-x-2 text-gray-600 hover:text-primary-600 font-medium transition-colors duration-200 relative group"
             >
-              Select Your School
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+              </svg>
+              <span>Select Your School</span>
               <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary-600 group-hover:w-full transition-all duration-200"></span>
             </Link>
             <Link 
               href="/products" 
-              className="text-gray-600 hover:text-primary-600 font-medium transition-colors duration-200 relative group"
+              className="flex items-center space-x-2 text-gray-600 hover:text-primary-600 font-medium transition-colors duration-200 relative group"
             >
-              Products
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+              <span>Products</span>
               <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary-600 group-hover:w-full transition-all duration-200"></span>
             </Link>
             <Link 
               href="/cart" 
-              className="text-gray-600 hover:text-primary-600 font-medium transition-colors duration-200 relative group"
+              className="flex items-center space-x-2 text-gray-600 hover:text-primary-600 font-medium transition-colors duration-200 relative group"
             >
-              Cart
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+              <span>Cart</span>
               <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary-600 group-hover:w-full transition-all duration-200"></span>
             </Link>
             <Link 
               href="/about" 
-              className="text-gray-600 hover:text-primary-600 font-medium transition-colors duration-200 relative group"
+              className="flex items-center space-x-2 text-gray-600 hover:text-primary-600 font-medium transition-colors duration-200 relative group"
             >
-              About
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>About</span>
               <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary-600 group-hover:w-full transition-all duration-200"></span>
             </Link>
             {/* <Link 
@@ -111,17 +126,23 @@ export default function Header(){
               </Link>
               <Link 
                 href="/products" 
-                className="flex flex-col items-center px-3 py-2 rounded-lg text-gray-600 hover:text-primary-600 hover:bg-primary-50 transition-all duration-200"
+                className="flex items-center space-x-2 px-3 py-2 rounded-lg text-gray-600 hover:text-primary-600 hover:bg-primary-50 transition-all duration-200"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
-                Products
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                </svg>
+                <span className="font-medium">Products</span>
               </Link>
               <Link 
                 href="/cart" 
-                className="flex flex-col items-center px-3 py-2 rounded-lg text-gray-600 hover:text-primary-600 hover:bg-primary-50 transition-all duration-200"
+                className="flex items-center space-x-2 px-3 py-2 rounded-lg text-gray-600 hover:text-primary-600 hover:bg-primary-50 transition-all duration-200"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
-                Cart
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+                <span className="font-medium">Cart</span>
               </Link>
               <Link 
                 href="/about" 
@@ -133,7 +154,7 @@ export default function Header(){
                 </svg>
                 <span className="font-medium">About</span>
               </Link>
-              <Link 
+              {/* <Link 
                 href="/admin" 
                 className="flex items-center space-x-2 px-3 py-2 rounded-lg text-gray-600 hover:text-primary-600 hover:bg-primary-50 transition-all duration-200"
                 onClick={() => setIsMobileMenuOpen(false)}
@@ -143,7 +164,7 @@ export default function Header(){
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
                 <span className="font-medium">Admin</span>
-              </Link>
+              </Link> */}
             </nav>
           </div>
         )}

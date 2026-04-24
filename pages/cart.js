@@ -93,6 +93,7 @@ export default function Cart() {
     try {
       const { url } = buildOrderWhatsapp({
         school: items[0]?.schoolName || '',
+        schoolAddress: items[0]?.schoolAddress || '',
         className: items[0]?.className || '',
         items,
         total,
@@ -119,10 +120,11 @@ export default function Cart() {
       <Header />
 
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-r from-blue-600 to-indigo-700 text-white py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="relative bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 text-white overflow-hidden">
+        <div className="absolute inset-0 bg-black opacity-10"></div>
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
           <div className="text-center">
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
               Shopping
               <span className="block text-yellow-300">Cart</span>
             </h1>
@@ -133,11 +135,11 @@ export default function Cart() {
         </div>
       </section>
 
-      <main className="w-full px-4 sm:px-6 lg:px-8 py-12 flex-grow">
+      <main className="w-full px-3 sm:px-4 md:px-6 lg:px-8 py-8 sm:py-12 flex-grow">
         <div className="max-w-7xl mx-auto">
           {/* Cart Items Section - Full Width */}
           <div className="w-full">
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 mb-6 sm:mb-8">
               <div className="flex items-center justify-between">
                 <h2 className="text-2xl font-bold text-gray-900">
                   Cart Items ({items.length})
@@ -183,7 +185,7 @@ export default function Cart() {
                 </div>
               </div>
             ) : (
-              <div className="lg:grid lg:grid-cols-12 lg:gap-x-8 lg:items-start">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-x-8 lg:items-start">
                 {/* Cart Items List */}
                 <div className="lg:col-span-8">
                   <div className="bg-white rounded-xl shadow-sm border border-gray-200">
@@ -202,11 +204,11 @@ export default function Cart() {
                     return (
                     <li
                       key={idx}
-                      className="p-6 hover:bg-gray-50 transition-colors"
+                      className="p-4 sm:p-6 hover:bg-gray-50 transition-colors"
                     >
-                      <div className="flex flex-col lg:flex-row lg:items-start gap-6">
+                      <div className="flex flex-col sm:flex-row sm:items-start gap-4 sm:gap-6">
                         {/* Product Image */}
-                        <div className="flex-shrink-0 w-32 h-32 bg-gray-100 rounded-xl overflow-hidden border border-gray-200 shadow-sm">
+                        <div className="flex-shrink-0 w-24 h-24 sm:w-32 sm:h-32 bg-gray-100 rounded-xl overflow-hidden border border-gray-200 shadow-sm">
                           <img
                             src={(item.image && !item.image.startsWith('http') ? `${window.location.origin}${item.image}` : item.image) || 'https://via.placeholder.com/300x400/f3f4f6/6b7280?text=No+Image'}
                             alt={item.name}
@@ -216,10 +218,10 @@ export default function Cart() {
 
                         {/* Product Details */}
                         <div className="flex-1">
-                          <div className="flex flex-col lg:flex-row lg:justify-between lg:items-start gap-4">
+                          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
                             <div className="flex-1">
                               <div>
-                                <h3 className="text-xl font-semibold text-gray-900 mb-3">
+                                <h3 className="text-base sm:text-lg lg:text-xl font-semibold text-gray-900 mb-2 sm:mb-3">
                                   {item.name}
                                 </h3>
                                 <div className="space-y-2">
@@ -229,12 +231,23 @@ export default function Cart() {
                                     </span>
                                     {item.schoolName}
                                   </div>
-                                  <div className="flex items-center text-sm text-gray-600">
-                                    <span className="w-4 h-4 mr-2 text-blue-600">
-                                      📚
-                                    </span>
-                                    Class {item.className}
-                                  </div>
+                                  {item.schoolAddress && (
+                                    <div className="flex items-center text-sm text-gray-600">
+                                      <svg className="w-4 h-4 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                      </svg>
+                                      {item.schoolAddress}
+                                    </div>
+                                  )}
+                                  {item.className && (
+                                    <div className="flex items-center text-sm text-gray-600">
+                                      <span className="w-4 h-4 mr-2 text-blue-600">
+                                        📚
+                                      </span>
+                                      Class {item.className}
+                                    </div>
+                                  )}
                                   <div className="flex items-center text-sm text-gray-600">
                                     <span className="w-4 h-4 mr-2 text-blue-600">
                                       📏
@@ -252,7 +265,7 @@ export default function Cart() {
                                 </div>
 
                                 {/* Quantity Controls */}
-                                <div className="mt-6">
+                                <div className="mt-4 sm:mt-6">
                                   <label className="block text-sm font-semibold text-gray-700 mb-2">
                                     Quantity
                                   </label>
@@ -267,12 +280,12 @@ export default function Cart() {
                                           item.name,
                                         )
                                       }
-                                      className="p-3 text-gray-600 hover:bg-gray-100 transition-colors"
+                                      className="p-2 sm:p-3 text-gray-600 hover:bg-gray-100 transition-colors"
                                       disabled={item.qty <= 1}
                                     >
-                                      <span className="text-lg">−</span>
+                                      <span className="text-base sm:text-lg">−</span>
                                     </button>
-                                    <span className="px-6 py-3 font-semibold text-gray-900 min-w-[60px] text-center border-l border-r border-gray-300">
+                                    <span className="px-4 sm:px-6 py-2 sm:py-3 font-semibold text-gray-900 min-w-[50px] sm:min-w-[60px] text-center border-l border-r border-gray-300 text-sm sm:text-base">
                                       {item.qty}
                                     </span>
                                     <button
@@ -285,21 +298,21 @@ export default function Cart() {
                                           item.name,
                                         )
                                       }
-                                      className="p-3 text-gray-600 hover:bg-gray-100 transition-colors"
+                                      className="p-2 sm:p-3 text-gray-600 hover:bg-gray-100 transition-colors"
                                     >
-                                      <span className="text-lg">+</span>
+                                      <span className="text-base sm:text-lg">+</span>
                                     </button>
                                   </div>
                                 </div>
                               </div>
 
                               {/* Price and Remove */}
-                              <div className="flex flex-col items-end gap-3">
-                                <div className="text-right">
-                                  <p className="text-2xl font-bold text-gray-900">
+                              <div className="flex flex-col sm:items-end items-start gap-2 sm:gap-3 mt-4 sm:mt-0">
+                                <div className="text-left sm:text-right">
+                                  <p className="text-xl sm:text-2xl font-bold text-gray-900">
                                     ₹{item.price * item.qty}
                                   </p>
-                                  <p className="text-sm text-gray-600">
+                                  <p className="text-xs sm:text-sm text-gray-600">
                                     ₹{item.price} × {item.qty}
                                   </p>
                                 </div>
@@ -312,9 +325,9 @@ export default function Cart() {
                                       item.name,
                                     )
                                   }
-                                  className="px-4 py-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors font-medium text-sm flex items-center"
+                                  className="px-3 sm:px-4 py-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors font-medium text-xs sm:text-sm flex items-center"
                                 >
-                                  <span className="mr-2">🗑️</span>
+                                  <span className="mr-1 sm:mr-2">🗑️</span>
                                   Remove
                                 </button>
                               </div>
@@ -330,33 +343,33 @@ export default function Cart() {
                 </div>
 
                 {/* Order Summary Sidebar */}
-                <div className="mt-8 lg:mt-0 lg:col-span-4">
+                <div className="mt-6 sm:mt-8 lg:mt-0 lg:col-span-4">
               <div className="bg-white rounded-xl shadow-sm border border-gray-200 sticky top-6">
-                <div className="bg-gradient-to-r from-blue-600 to-indigo-700 text-white px-6 py-4 rounded-t-xl">
-                  <h2 className="text-xl font-bold">Order Summary</h2>
+                <div className="bg-gradient-to-r from-blue-600 to-indigo-700 text-white px-4 sm:px-6 py-3 sm:py-4 rounded-t-xl">
+                  <h2 className="text-lg sm:text-xl font-bold">Order Summary</h2>
                 </div>
 
-                <dl className="px-6 py-6 space-y-4">
-                  <div className="flex justify-between text-lg">
+                <dl className="px-4 sm:px-6 py-4 sm:py-6 space-y-3 sm:space-y-4">
+                  <div className="flex justify-between text-base sm:text-lg">
                     <dt className="text-gray-600">
                       Subtotal ({items.length} items)
                     </dt>
                     <dd className="font-semibold text-gray-900">₹{total}</dd>
                   </div>
-                  <div className="flex justify-between text-lg">
+                  <div className="flex justify-between text-base sm:text-lg">
                     <dt className="text-gray-600">Shipping</dt>
                     <dd className="font-semibold text-green-600">FREE</dd>
                   </div>
-                  <div className="flex justify-between text-lg">
+                  <div className="flex justify-between text-base sm:text-lg">
                     <dt className="text-gray-600">Tax</dt>
                     <dd className="font-semibold text-gray-900">₹0</dd>
                   </div>
-                  <div className="border-t border-gray-200 pt-4 mt-4">
+                  <div className="border-t border-gray-200 pt-3 sm:pt-4 mt-3 sm:mt-4">
                     <div className="flex justify-between">
-                      <dt className="text-xl font-bold text-gray-900">
+                      <dt className="text-lg sm:text-xl font-bold text-gray-900">
                         Order Total
                       </dt>
-                      <dd className="text-xl font-bold text-gray-900">
+                      <dd className="text-lg sm:text-xl font-bold text-gray-900">
                         ₹{total}
                       </dd>
                     </div>
@@ -364,29 +377,31 @@ export default function Cart() {
                 </dl>
 
                 {/* Customer Information Form */}
-                <div className="px-6 pb-6 border-t border-gray-200 bg-gray-50">
-                  <h3 className="text-lg font-bold text-gray-900 pt-6 pb-4">
+                <div className="px-4 sm:px-6 pb-4 sm:pb-6 border-t border-gray-200 bg-gray-50">
+                  <h3 className="text-base sm:text-lg font-bold text-gray-900 pt-4 sm:pt-6 pb-3 sm:pb-4">
                     Customer Information
                   </h3>
 
-                  <div className="space-y-4">
+                  <div className="space-y-3 sm:space-y-4">
                     <div>
                       <label className="block text-sm font-semibold text-gray-700 mb-2">
                         Full Name *
                       </label>
                       <input
                         id="name"
-                        className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition ${
+                        type="text"
+                        className={`w-full px-3 sm:px-4 py-2 sm:py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition ${
                           errors.name
                             ? "border-red-300 bg-red-50"
                             : "border-gray-300"
                         }`}
                         placeholder="Enter your full name"
                         value={name}
-                        onChange={(e) => setName(e.target.value)}
+                        onChange={(e) => setName(e.target.value.replace(/[^a-zA-Z\s]/g, ''))}
                         onKeyPress={() =>
                           errors.name && setErrors({ ...errors, name: "" })
                         }
+                        pattern="[a-zA-Z\s]{3,}"
                       />
                       {errors.name && (
                         <p className="mt-1 text-sm text-red-600">
@@ -401,18 +416,21 @@ export default function Cart() {
                       </label>
                       <input
                         id="phone"
-                        className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition ${
+                        type="tel"
+                        className={`w-full px-3 sm:px-4 py-2 sm:py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition ${
                           errors.phone
                             ? "border-red-300 bg-red-50"
                             : "border-gray-300"
                         }`}
                         placeholder="Your 10-digit mobile number"
                         value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
+                        onChange={(e) => setPhone(e.target.value.replace(/[^0-9]/g, ''))}
                         onKeyPress={() =>
                           errors.phone && setErrors({ ...errors, phone: "" })
                         }
                         maxLength={10}
+                        pattern="[6-9][0-9]{9}"
+                        inputMode="numeric"
                       />
                       {errors.phone && (
                         <p className="mt-1 text-sm text-red-600">
@@ -427,19 +445,19 @@ export default function Cart() {
                       </label>
                       <textarea
                         id="address"
-                        className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition resize-none ${
+                        className={`w-full px-3 sm:px-4 py-2 sm:py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition ${
                           errors.address
                             ? "border-red-300 bg-red-50"
                             : "border-gray-300"
                         }`}
                         placeholder="Enter your complete delivery address"
-                        rows={3}
                         value={address}
                         onChange={(e) => setAddress(e.target.value)}
                         onKeyPress={() =>
-                          errors.address &&
-                          setErrors({ ...errors, address: "" })
+                          errors.address && setErrors({ ...errors, address: "" })
                         }
+                        rows={3}
+                        required
                       />
                       {errors.address && (
                         <p className="mt-1 text-sm text-red-600">
@@ -497,7 +515,7 @@ export default function Cart() {
                 </div>
 
                 {/* Security Trust Badges */}
-                <div className="px-6 pb-6 bg-gray-50">
+                <div className="px-4 sm:px-6 pb-4 sm:pb-6 bg-gray-50">
                   <div className="grid grid-cols-2 gap-4">
                     <div className="flex items-center justify-center p-3 bg-white rounded-lg border border-gray-200">
                       <span className="w-5 h-5 mr-2 text-green-600">🔒</span>

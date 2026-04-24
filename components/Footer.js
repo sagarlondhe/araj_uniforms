@@ -11,11 +11,11 @@ export default function Footer(){
           {/* Company Info */}
           <div>
             <div className="flex items-center space-x-2 mb-4">
-              <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-700 rounded-lg flex items-center justify-center">
-                <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                </svg>
-              </div>
+              <img 
+                src="/logo.png" 
+                alt="Araj Uniforms Logo" 
+                className="w-12 h-12 object-contain"
+              />
               <span className="text-xl font-bold">Araj Uniforms</span>
             </div>
             <p className="text-gray-300 text-sm leading-relaxed mb-4">

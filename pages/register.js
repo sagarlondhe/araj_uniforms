@@ -168,8 +168,12 @@ export default function Register() {
                           required
                           value={formData.name}
                           onChange={handleChange}
+                          onInput={(e) => {
+                            e.target.value = e.target.value.replace(/[^a-zA-Z\s]/g, '')
+                          }}
                           className="appearance-none relative block w-full pl-10 pr-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm transition-colors"
                           placeholder="Enter your full name"
+                          pattern="[a-zA-Z\s]{3,}"
                         />
                       </div>
                     </div>
@@ -192,8 +196,12 @@ export default function Register() {
                           required
                           value={formData.email}
                           onChange={handleChange}
+                          onInput={(e) => {
+                            e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9@._-]/g, '')
+                          }}
                           className="appearance-none relative block w-full pl-10 pr-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm transition-colors"
                           placeholder="Enter your email address"
+                          pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
                         />
                       </div>
                     </div>

@@ -13,6 +13,7 @@ export default function Products() {
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedSchool, setSelectedSchool] = useState('all')
+  const [selectedClass, setSelectedClass] = useState('all')
   const [selectedGender, setSelectedGender] = useState('all')
   const [sortBy, setSortBy] = useState('name')
   
@@ -50,28 +51,23 @@ export default function Products() {
     }
   }
 
-  const onAdd = (product) => {
+  const onAdd = (item) => {
     if (selectedSchool === 'all') {
       alert('Please select a specific school first before adding products to cart.')
       return false
     }
     
-    const item = {
-      ...product,
-      id: product._id || product.id,
-      name: product.name,
-      price: product.price,
-      size: product.selectedSize || product.sizes?.[0] || 'M',
-      qty: 1,
-      schoolId: product.schoolId,
-      schoolName: schoolNameMap?.[product.schoolId] || '',
-      className: '',
-      gender: product.gender || '',
-      image: product.image || ''
+    // ProductCard already sets the size, so we just add the item with school info
+    const itemWithSchoolInfo = {
+      ...item,
+      schoolId: item.schoolId || selectedSchool,
+      schoolName: item.schoolName || schoolNameMap?.[selectedSchool] || '',
+      schoolAddress: item.schoolAddress || schoolsData.find(s => s._id === selectedSchool)?.address || '',
+      className: item.className || (selectedClass !== 'all' ? selectedClass : '')
     }
-    add(item)
+    add(itemWithSchoolInfo)
     // set cart meta so cart page shows school/class by default
-    setMeta({ schoolName: item.schoolName, className: item.className })
+    setMeta({ schoolName: itemWithSchoolInfo.schoolName, className: itemWithSchoolInfo.className })
     return true
   }
 
@@ -97,6 +93,13 @@ export default function Products() {
     return acc
   }, {})
 
+  const schoolInfo = {
+    schoolId: selectedSchool !== 'all' ? selectedSchool : '',
+    schoolName: selectedSchool !== 'all' ? schoolNameMap[selectedSchool] : '',
+    schoolAddress: selectedSchool !== 'all' ? schoolsData.find(s => s._id === selectedSchool)?.address || '' : '',
+    className: selectedClass !== 'all' ? selectedClass : ''
+  }
+
   return (
     <>
       <Head>
@@ -110,9 +113,9 @@ export default function Products() {
         {/* Hero Section */}
         <section className="relative bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 text-white overflow-hidden">
           <div className="absolute inset-0 bg-black opacity-10"></div>
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
             <div className="text-center">
-              <h1 className="text-4xl md:text-5xl font-bold mb-6">
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
                 School
                 <span className="block text-yellow-300">Uniforms</span>
               </h1>
@@ -179,13 +182,32 @@ export default function Products() {
                 <label className="block text-sm font-semibold text-gray-700 mb-2">School</label>
                 <select
                   value={selectedSchool}
-                  onChange={(e) => setSelectedSchool(e.target.value)}
+                  onChange={(e) => {
+                    setSelectedSchool(e.target.value)
+                    setSelectedClass('all')
+                  }}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 >
                   {schools.map(school => (
                     <option key={school} value={school}>
                       {school === 'all' ? 'All Schools' : schoolNameMap[school] || school}
                     </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Class Filter */}
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">Class</label>
+                <select
+                  value={selectedClass}
+                  onChange={(e) => setSelectedClass(e.target.value)}
+                  disabled={selectedSchool === 'all'}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
+                >
+                  <option value="all">All Classes</option>
+                  {selectedSchool !== 'all' && schoolsData.find(s => s._id === selectedSchool)?.classes?.map(cls => (
+                    <option key={cls} value={cls}>{cls}</option>
                   ))}
                 </select>
               </div>
@@ -222,7 +244,7 @@ export default function Products() {
             </div>
 
             {/* Active Filters */}
-            {(searchTerm || selectedSchool !== 'all' || selectedGender !== 'all') && (
+            {(searchTerm || selectedSchool !== 'all' || selectedClass !== 'all' || selectedGender !== 'all') && (
               <div className="mt-6 flex items-center flex-wrap gap-3">
                 <span className="text-sm font-medium text-gray-700">Active Filters:</span>
                 {searchTerm && (
@@ -240,7 +262,21 @@ export default function Products() {
                   <span className="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
                     School: {schoolNameMap[selectedSchool] || selectedSchool}
                     <button
-                      onClick={() => setSelectedSchool('all')}
+                      onClick={() => {
+                        setSelectedSchool('all')
+                        setSelectedClass('all')
+                      }}
+                      className="ml-2 text-blue-600 hover:text-blue-800 font-bold"
+                    >
+                      ×
+                    </button>
+                  </span>
+                )}
+                {selectedClass !== 'all' && (
+                  <span className="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
+                    Class: {selectedClass}
+                    <button
+                      onClick={() => setSelectedClass('all')}
                       className="ml-2 text-blue-600 hover:text-blue-800 font-bold"
                     >
                       ×
@@ -262,6 +298,7 @@ export default function Products() {
                   onClick={() => {
                     setSearchTerm('')
                     setSelectedSchool('all')
+                    setSelectedClass('all')
                     setSelectedGender('all')
                   }}
                   className="text-sm text-blue-600 hover:text-blue-800 font-medium"
@@ -320,14 +357,14 @@ export default function Products() {
                     {filteredProducts.length} of {products.length} total products
                   </div>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8">
                   {filteredProducts.map((product, index) => (
                     <div 
                       key={product._id} 
                       className="transform hover:scale-105 transition-all duration-200"
                       style={{ animationDelay: `${index * 100}ms` }}
                     >
-                      <ProductCard product={product} onAdd={onAdd} schoolNameMap={schoolNameMap} />
+                      <ProductCard product={product} onAdd={onAdd} schoolInfo={schoolInfo} schoolNameMap={schoolNameMap} />
                     </div>
                   ))}
                 </div>

@@ -32,9 +32,10 @@ export default function ProductCard({product, onAdd, schoolInfo, schoolNameMap})
         ...product,
         id: product._id,
         size: selectedSize,
-        schoolId: product.schoolId || '',
-        schoolName: schoolNameMap?.[product.schoolId] || '',
-        className: '',
+        schoolId: product.schoolId || schoolInfo?.schoolId || '',
+        schoolName: schoolNameMap?.[product.schoolId] || schoolInfo?.schoolName || '',
+        schoolAddress: schoolInfo?.schoolAddress || '',
+        className: schoolInfo?.className || '',
         gender: product.gender || ''
       }
       
@@ -62,9 +63,11 @@ export default function ProductCard({product, onAdd, schoolInfo, schoolNameMap})
         // Show clear cart option
         setShowCartOption(true)
       } else {
-        const schoolName = schoolNameMap?.[product.schoolId] || 'your selected school'
-        showToast(`${product.name} added to cart from ${schoolName}`)
+        const schoolName = schoolNameMap?.[product.schoolId] || schoolInfo?.schoolName || 'your selected school'
+        showToast(`${product.name} (Size: ${selectedSize}) added to cart from ${schoolName}`)
         setShowCartOption(true)
+        // Reset selected size after adding to cart
+        setSelectedSize('')
       }
     } catch (error) {
       showToast('Failed to add to cart', 'error')
@@ -105,7 +108,7 @@ export default function ProductCard({product, onAdd, schoolInfo, schoolNameMap})
           <img 
             src={(product.image && !product.image.startsWith('http') ? `${window.location.origin}${product.image}` : product.image) || 'https://via.placeholder.com/300x400/f3f4f6/6b7280?text=No+Image'} 
             alt={product.name} 
-            className="w-full h-80 object-cover transition-transform duration-500 group-hover:scale-105"
+            className="w-full h-48 sm:h-64 md:h-80 object-cover transition-transform duration-500 group-hover:scale-105"
           />
           
           {/* Overlay on Hover */}
@@ -148,7 +151,7 @@ export default function ProductCard({product, onAdd, schoolInfo, schoolNameMap})
         </div>
 
         {/* Product Content */}
-        <div className="p-4">
+        <div className="p-3 sm:p-4">
           {/* Brand/Category */}
           <div className="mb-2">
             <span className="text-xs text-gray-500 uppercase tracking-wide font-semibold">
@@ -157,7 +160,7 @@ export default function ProductCard({product, onAdd, schoolInfo, schoolNameMap})
           </div>
 
           {/* Product Name */}
-          <h3 className="text-sm font-semibold text-gray-900 mb-3 line-clamp-2 hover:text-blue-600 transition-colors cursor-pointer" onClick={handleQuickView}>
+          <h3 className="text-xs sm:text-sm font-semibold text-gray-900 mb-2 sm:mb-3 line-clamp-2 hover:text-blue-600 transition-colors cursor-pointer" onClick={handleQuickView}>
             {product.name}
           </h3>
 
@@ -186,11 +189,11 @@ export default function ProductCard({product, onAdd, schoolInfo, schoolNameMap})
           )}
 
           {/* Price Section */}
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center justify-between mb-2 sm:mb-3">
             <div className="flex items-baseline">
-              <span className="text-lg font-bold text-gray-900">₹{product.price}</span>
+              <span className="text-base sm:text-lg font-bold text-gray-900">₹{product.price}</span>
               {product.originalPrice && product.originalPrice > product.price && (
-                <span className="text-sm text-gray-500 line-through ml-2">₹{product.originalPrice}</span>
+                <span className="text-xs sm:text-sm text-gray-500 line-through ml-1 sm:ml-2">₹{product.originalPrice}</span>
               )}
             </div>
             {product.originalPrice && product.originalPrice > product.price && (
@@ -204,7 +207,7 @@ export default function ProductCard({product, onAdd, schoolInfo, schoolNameMap})
           <button 
             onClick={handleAdd}
             disabled={isAdding}
-            className={`w-full py-2 px-4 rounded-md font-semibold text-sm transition-all duration-200 flex items-center justify-center space-x-2 ${
+            className={`w-full py-2 sm:py-2.5 px-3 sm:px-4 rounded-md font-semibold text-xs sm:text-sm transition-all duration-200 flex items-center justify-center space-x-1 sm:space-x-2 ${
               isAdding 
                 ? 'bg-gray-300 text-gray-500 cursor-not-allowed' 
                 : 'bg-orange-500 hover:bg-orange-600 text-white shadow-sm hover:shadow-md'

@@ -21,7 +21,7 @@ export function buildWhatsappLink({items=[], total=0, name='', phone='', address
 }
 
 // New helper: build a user-friendly order message (includes school & class) and return both message and wa.me URL
-export function buildOrderWhatsapp({ school, className, items = [], total = 0, customerName = '', customerPhone = '', address = '', waNumber = '' }){
+export function buildOrderWhatsapp({ school, schoolAddress, className, items = [], total = 0, customerName = '', customerPhone = '', address = '', waNumber = '' }){
   const lines = []
   lines.push('Hello, I would like to place an order. Please find the details below:')
   lines.push('')
@@ -35,6 +35,9 @@ export function buildOrderWhatsapp({ school, className, items = [], total = 0, c
   })
   lines.push(`• Class: ${className}`)
   lines.push(`• School Name: ${school}`)
+  if (schoolAddress) {
+    lines.push(`• School Address: ${schoolAddress}`)
+  }
   lines.push(`• Price: ₹${items.reduce((s,i)=>s + (i.price||0) * (i.qty||0),0)}`)
   lines.push('')
   lines.push(`*Total Amount Payable:* ₹${total}`)
@@ -49,7 +52,7 @@ export function buildOrderWhatsapp({ school, className, items = [], total = 0, c
   lines.push('Thank you.')
 
   const text = encodeURIComponent(lines.join('\n'))
-  const defaultNumber = typeof process !== 'undefined' && process.env && process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ? process.env.NEXT_PUBLIC_WHATSAPP_NUMBER : '7028661897'
+  const defaultNumber = typeof process !== 'undefined' && process.env && process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ? process.env.NEXT_PUBLIC_WHATSAPP_NUMBER : '7350137725'
   const rawTarget = waNumber || defaultNumber || ''
   const target = String(rawTarget).replace(/\D/g,'')
   const url = target ? `https://wa.me/${target}?text=${text}` : `https://wa.me/?text=${text}`

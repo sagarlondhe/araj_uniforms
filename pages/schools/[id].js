@@ -16,29 +16,25 @@ export default function SchoolPage({query}){
   const [selectedClass, setSelectedClass] = useState(null)
   const [selectedGender, setSelectedGender] = useState('')
 
-  const onAdd = (product)=>{
-    const item = {
-      ...product,
-      id: product._id || product.id,
-      name: product.name,
-      price: product.price,
-      size: product.selectedSize || product.sizes?.[0]||'M',
-      qty:1,
-      schoolId: query.id,
-      schoolName: school?.name || '',
-      className: selectedClass || (school?.classes && school.classes[0]) || '',
-      gender: product.gender || '',
-      image: product.image || ''
+  const onAdd = (item)=>{
+    // ProductCard already sets the size, so we just add the item with school info
+    const itemWithSchoolInfo = {
+      ...item,
+      schoolId: item.schoolId || query.id,
+      schoolName: item.schoolName || school?.name || '',
+      schoolAddress: item.schoolAddress || school?.address || '',
+      className: item.className || selectedClass || (school?.classes && school.classes[0]) || ''
     }
-    add(item)
+    add(itemWithSchoolInfo)
     // set cart meta so cart page shows school/class by default
-    setMeta({ schoolName: item.schoolName, className: item.className })
+    setMeta({ schoolName: itemWithSchoolInfo.schoolName, className: itemWithSchoolInfo.className })
     return true
   }
 
   const schoolInfo = {
     schoolId: query.id,
     schoolName: school?.name || '',
+    schoolAddress: school?.address || '',
     className: selectedClass || (school?.classes && school.classes[0]) || ''
   }
 

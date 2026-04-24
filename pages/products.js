@@ -1,0 +1,394 @@
+import { useState, useEffect } from 'react'
+import Head from 'next/head'
+import Link from 'next/link'
+import Header from '../components/Header'
+import Footer from '../components/Footer'
+import ProductCard from '../components/ProductCard'
+
+import useCart from '../store/cartStore'
+
+export default function Products() {
+  const [products, setProducts] = useState([])
+  const [schoolsData, setSchoolsData] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [searchTerm, setSearchTerm] = useState('')
+  const [selectedSchool, setSelectedSchool] = useState('all')
+  const [selectedGender, setSelectedGender] = useState('all')
+  const [sortBy, setSortBy] = useState('name')
+  
+  const add = useCart(s=>s.addItem)
+  const setMeta = useCart(s=>s.setMeta)
+
+  useEffect(() => {
+    fetchProducts()
+    fetchSchools()
+  }, [])
+
+  const fetchProducts = async () => {
+    try {
+      const response = await fetch('/api/products')
+      const data = await response.json()
+      // Ensure data is an array
+      setProducts(Array.isArray(data) ? data : [])
+    } catch (error) {
+      console.error('Error fetching products:', error)
+      setProducts([]) // Set to empty array on error
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const fetchSchools = async () => {
+    try {
+      const response = await fetch('/api/schools')
+      const data = await response.json()
+      // Ensure data is an array
+      setSchoolsData(Array.isArray(data) ? data : [])
+    } catch (error) {
+      console.error('Error fetching schools:', error)
+      setSchoolsData([]) // Set to empty array on error
+    }
+  }
+
+  const onAdd = (product) => {
+    if (selectedSchool === 'all') {
+      alert('Please select a specific school first before adding products to cart.')
+      return false
+    }
+    
+    const item = {
+      ...product,
+      id: product._id || product.id,
+      name: product.name,
+      price: product.price,
+      size: product.selectedSize || product.sizes?.[0] || 'M',
+      qty: 1,
+      schoolId: product.schoolId,
+      schoolName: schoolNameMap?.[product.schoolId] || '',
+      className: '',
+      gender: product.gender || '',
+      image: product.image || ''
+    }
+    add(item)
+    // set cart meta so cart page shows school/class by default
+    setMeta({ schoolName: item.schoolName, className: item.className })
+    return true
+  }
+
+  const filteredProducts = (Array.isArray(products) ? products : []).filter(product => {
+    const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         product.description?.toLowerCase().includes(searchTerm.toLowerCase())
+    const matchesSchool = selectedSchool === 'all' || product.schoolId === selectedSchool
+    const matchesGender = selectedGender === 'all' || product.gender === selectedGender
+    return matchesSearch && matchesSchool && matchesGender
+  }).sort((a, b) => {
+    if (sortBy === 'name') return a.name.localeCompare(b.name)
+    if (sortBy === 'price-low') return a.price - b.price
+    if (sortBy === 'price-high') return b.price - a.price
+    return 0
+  })
+
+  const schools = ['all', ...schoolsData.map(school => school._id)]
+  const genders = ['all', 'boys', 'girls', 'unisex']
+
+  // Create a mapping of school IDs to school names
+  const schoolNameMap = schoolsData.reduce((acc, school) => {
+    acc[school._id] = school.name
+    return acc
+  }, {})
+
+  return (
+    <>
+      <Head>
+        <title>Products - Araj Uniforms</title>
+        <meta name="description" content="Browse our collection of quality school uniforms" />
+      </Head>
+
+      <div className="min-h-screen bg-gray-50 flex flex-col">
+        <Header />
+        
+        {/* Hero Section */}
+        <section className="relative bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 text-white overflow-hidden">
+          <div className="absolute inset-0 bg-black opacity-10"></div>
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <div className="text-center">
+              <h1 className="text-4xl md:text-5xl font-bold mb-6">
+                School
+                <span className="block text-yellow-300">Uniforms</span>
+              </h1>
+              <p className="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
+                High-quality uniforms designed for comfort, durability, and style
+              </p>
+              
+              {/* Quick Stats */}
+              <div className="flex items-center justify-center space-x-12 text-lg">
+                <div className="text-center">
+                  <div className="text-3xl font-bold text-yellow-300">{products.length}+</div>
+                  <div className="text-blue-100">Products</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-3xl font-bold text-yellow-300">{schoolsData.length}+</div>
+                  <div className="text-blue-100">Schools</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-3xl font-bold text-yellow-300">100%</div>
+                  <div className="text-blue-100">Quality</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Filters Section */}
+        <section className="py-8 bg-white shadow-sm">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-bold text-gray-900">Browse Products</h2>
+              <div className="text-sm text-gray-600">
+                Showing {filteredProducts.length} of {products.length} products
+              </div>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+              {/* Search */}
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">Search</label>
+                <div className="relative">
+                  <input
+                    type="text"
+                    placeholder="Search products..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  />
+                  {searchTerm && (
+                    <button
+                      onClick={() => setSearchTerm('')}
+                      className="absolute right-3 top-3 text-gray-400 hover:text-gray-600"
+                    >
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* School Filter */}
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">School</label>
+                <select
+                  value={selectedSchool}
+                  onChange={(e) => setSelectedSchool(e.target.value)}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                >
+                  {schools.map(school => (
+                    <option key={school} value={school}>
+                      {school === 'all' ? 'All Schools' : schoolNameMap[school] || school}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Gender Filter */}
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">Gender</label>
+                <select
+                  value={selectedGender}
+                  onChange={(e) => setSelectedGender(e.target.value)}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                >
+                  {genders.map(gender => (
+                    <option key={gender} value={gender}>
+                      {gender === 'all' ? 'All Genders' : gender.charAt(0).toUpperCase() + gender.slice(1)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Sort By */}
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">Sort By</label>
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                >
+                  <option value="name">Name</option>
+                  <option value="price-low">Price: Low to High</option>
+                  <option value="price-high">Price: High to Low</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Active Filters */}
+            {(searchTerm || selectedSchool !== 'all' || selectedGender !== 'all') && (
+              <div className="mt-6 flex items-center flex-wrap gap-3">
+                <span className="text-sm font-medium text-gray-700">Active Filters:</span>
+                {searchTerm && (
+                  <span className="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
+                    Search: {searchTerm}
+                    <button
+                      onClick={() => setSearchTerm('')}
+                      className="ml-2 text-blue-600 hover:text-blue-800 font-bold"
+                    >
+                      ×
+                    </button>
+                  </span>
+                )}
+                {selectedSchool !== 'all' && (
+                  <span className="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
+                    School: {schoolNameMap[selectedSchool] || selectedSchool}
+                    <button
+                      onClick={() => setSelectedSchool('all')}
+                      className="ml-2 text-blue-600 hover:text-blue-800 font-bold"
+                    >
+                      ×
+                    </button>
+                  </span>
+                )}
+                {selectedGender !== 'all' && (
+                  <span className="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
+                    Gender: {selectedGender}
+                    <button
+                      onClick={() => setSelectedGender('all')}
+                      className="ml-2 text-blue-600 hover:text-blue-800 font-bold"
+                    >
+                      ×
+                    </button>
+                  </span>
+                )}
+                <button
+                  onClick={() => {
+                    setSearchTerm('')
+                    setSelectedSchool('all')
+                    setSelectedGender('all')
+                  }}
+                  className="text-sm text-blue-600 hover:text-blue-800 font-medium"
+                >
+                  Clear All Filters
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Products Grid */}
+        <section className="py-12 bg-gray-50">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            {loading ? (
+              <div className="flex justify-center items-center py-32">
+                <div className="text-center">
+                  <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mx-auto mb-4"></div>
+                  <p className="text-gray-600 text-lg">Loading products...</p>
+                </div>
+              </div>
+            ) : filteredProducts.length === 0 ? (
+              <div className="text-center py-32">
+                <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-8">
+                  <svg className="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m0 0l-8-4m16 0l-8 4m0 0v10a2 2 0 002 2H4a2 2 0 01-2-2V7m8 4v10m0 0v10a2 2 0 002 2h3m-6 0h6" />
+                  </svg>
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900 mb-3">No Products Found</h3>
+                <p className="text-gray-600 text-lg mb-8 max-w-md mx-auto">
+                  {searchTerm || selectedSchool !== 'all' || selectedGender !== 'all'
+                    ? 'Try adjusting your search or filters to find more products'
+                    : 'No products are available at the moment. Please check back soon.'
+                  }
+                </p>
+                {(searchTerm || selectedSchool !== 'all' || selectedGender !== 'all') && (
+                  <button
+                    onClick={() => {
+                      setSearchTerm('')
+                      setSelectedSchool('all')
+                      setSelectedGender('all')
+                    }}
+                    className="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium text-lg"
+                  >
+                    Clear All Filters
+                  </button>
+                )}
+              </div>
+            ) : (
+              <>
+                <div className="mb-8 flex items-center justify-between">
+                  <h2 className="text-2xl font-bold text-gray-900">
+                    {filteredProducts.length} Product{filteredProducts.length !== 1 ? 's' : ''} Found
+                  </h2>
+                  <div className="text-sm text-gray-600">
+                    {filteredProducts.length} of {products.length} total products
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                  {filteredProducts.map((product, index) => (
+                    <div 
+                      key={product._id} 
+                      className="transform hover:scale-105 transition-all duration-200"
+                      style={{ animationDelay: `${index * 100}ms` }}
+                    >
+                      <ProductCard product={product} onAdd={onAdd} schoolNameMap={schoolNameMap} />
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        </section>
+
+        {/* CTA Section */}
+        <section className="py-20 bg-gradient-to-r from-blue-600 to-indigo-700 text-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-4xl mx-auto">
+              <h2 className="text-3xl md:text-4xl font-bold mb-6">
+                Can't Find What You're Looking For?
+              </h2>
+              <p className="text-xl text-blue-100 mb-10 max-w-2xl mx-auto">
+                Contact our team to help you find the perfect uniform for your needs
+              </p>
+              <div className="flex flex-col sm:flex-row gap-6 justify-center">
+                <Link href="/schools" className="px-8 py-4 bg-yellow-400 text-gray-900 rounded-lg hover:bg-yellow-300 transition-colors font-semibold text-lg inline-block text-center transform hover:scale-105">
+                  Browse by School
+                </Link>
+                <Link href="/contact" className="px-8 py-4 bg-white bg-opacity-20 backdrop-blur text-white rounded-lg hover:bg-opacity-30 transition-colors font-semibold text-lg border border-white border-opacity-30 transform hover:scale-105">
+                  Contact Support
+                </Link>
+              </div>
+              
+              <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div className="text-center">
+                  <div className="bg-white bg-opacity-20 backdrop-blur rounded-lg p-6">
+                    <svg className="w-12 h-12 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                    <h3 className="font-semibold mb-2">Expert Help</h3>
+                    <p className="text-sm text-blue-100">Our team is ready to assist you</p>
+                  </div>
+                </div>
+                <div className="text-center">
+                  <div className="bg-white bg-opacity-20 backdrop-blur rounded-lg p-6">
+                    <svg className="w-12 h-12 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <h3 className="font-semibold mb-2">Custom Orders</h3>
+                    <p className="text-sm text-blue-100">Special requests available</p>
+                  </div>
+                </div>
+                <div className="text-center">
+                  <div className="bg-white bg-opacity-20 backdrop-blur rounded-lg p-6">
+                    <svg className="w-12 h-12 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <h3 className="font-semibold mb-2">Fast Delivery</h3>
+                    <p className="text-sm text-blue-100">Quick shipping nationwide</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <Footer />
+      </div>
+    </>
+  )
+}

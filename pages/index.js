@@ -1,67 +1,144 @@
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import SchoolCard from '../components/SchoolCard'
-import ProductCard from '../components/ProductCard'
 import Link from 'next/link'
 import useSWR from 'swr'
+import { useTranslation } from 'react-i18next'
+import Head from 'next/head'
 
 const fetcher = (url)=>fetch(url).then(r=>r.json())
 
 export default function Home(){
-  const {data:schools} = useSWR('/api/schools', fetcher, {fallbackData:[]})
-  const {data:productCount} = useSWR('/api/products/count', fetcher, {fallbackData: {count: 0}})
-  const {data:featuredProducts} = useSWR('/api/products?featured=true&limit=8', fetcher, {fallbackData: []})
+  const { t } = useTranslation()
+  const {data:schools = [], isLoading: schoolsLoading} = useSWR('/api/schools', fetcher, {fallbackData:[]})
+  const {data:productCount = {count: 0}} = useSWR('/api/products/count', fetcher, {fallbackData: {count: 0}})
+  const availableSchools = Array.isArray(schools) ? schools : []
+  const featuredSchools = availableSchools.slice(0, 3)
+  const totalProducts = Number(productCount?.count) || 0
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
       <Header />
+      <Head>
+        <title>{`${t('home.hero.title')} ${t('home.hero.subtitle')} | ${t('common.appName')}`}</title>
+        <meta name="description" content={t('home.hero.description')} />
+      </Head>
       <main className="w-full px-4 sm:px-6 lg:px-8 flex-grow">
         {/* Hero Section */}
-        <section className="relative bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 text-white overflow-hidden">
-          <div className="absolute inset-0 bg-black opacity-10"></div>
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-32">
+        <section className="brand-hero -mx-4 sm:-mx-6 lg:-mx-8">
+          <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-28">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
               <div className="text-center lg:text-left">
-                <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
-                  Quality School
-                  <span className="block text-yellow-300">Uniforms for Every Student</span>
+                <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm font-medium text-blue-100">
+                  <span className="h-2 w-2 rounded-full bg-accent-500"></span>
+                  {t('home.hero.eyebrow')}
+                </span>
+                <h1 className="mb-6 text-4xl font-bold leading-tight md:text-5xl lg:text-6xl">
+                  {t('home.hero.title')}
+                  <span className="hero-highlight block">{t('home.hero.subtitle')}</span>
                 </h1>
-                <p className="text-xl text-blue-100 mb-8 leading-relaxed">
-                  Premium quality school uniforms at affordable prices. Find your school and shop with confidence.
+                <p className="mb-8 max-w-xl text-lg leading-relaxed text-blue-100 sm:text-xl">
+                  {t('home.hero.description')}
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-                  <Link href="/schools" className="px-8 py-4 bg-yellow-400 text-gray-900 font-semibold rounded-lg hover:bg-yellow-300 transform hover:scale-105 transition-all duration-200 shadow-lg">
-                    Find Your School
+                  <Link href="/schools" className="inline-flex items-center justify-center rounded-xl bg-accent-500 px-7 py-3.5 font-semibold text-gray-950 shadow-medium transition hover:-translate-y-0.5 hover:bg-accent-300">
+                    {t('home.hero.findSchool')}
                   </Link>
-                  <Link href="/products" className="px-8 py-4 bg-white bg-opacity-20 backdrop-blur text-white font-semibold rounded-lg hover:bg-opacity-30 transform hover:scale-105 transition-all duration-200 border border-white border-opacity-30">
-                    Browse Products
+                  <Link href="/products" className="inline-flex items-center justify-center rounded-xl border border-white/20 bg-white/10 px-7 py-3.5 font-semibold text-white transition hover:bg-white/15">
+                    {t('home.hero.browseProducts')}
                   </Link>
                 </div>
+                <p className="mt-5 text-sm text-blue-100/80">{t('home.hero.reassurance')}</p>
               </div>
               <div className="relative">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-4">
-                    <div className="bg-white bg-opacity-10 backdrop-blur rounded-lg p-4 transform hover:scale-105 transition-transform">
-                      <div className="text-3xl font-bold text-yellow-300">{schools.length}+</div>
-                      <div className="text-sm text-blue-100">Partner Schools</div>
+                <div className="rounded-3xl border border-white/15 bg-white/10 p-5 shadow-strong backdrop-blur-xl sm:p-7">
+                  <div className="mb-6 flex items-start justify-between gap-4">
+                    <div>
+                      <p className="text-sm font-medium text-blue-100">{t('home.preview.eyebrow')}</p>
+                      <h2 className="mt-1 text-xl font-semibold text-white sm:text-2xl">{t('home.preview.title')}</h2>
                     </div>
-                    <div className="bg-white bg-opacity-10 backdrop-blur rounded-lg p-4 transform hover:scale-105 transition-transform">
-                      <div className="text-3xl font-bold text-yellow-300">{productCount.count}+</div>
-                      <div className="text-sm text-blue-100">Products</div>
-                    </div>
-                  </div>
-                  <div className="space-y-4 mt-8">
-                    <div className="bg-white bg-opacity-10 backdrop-blur rounded-lg p-4 transform hover:scale-105 transition-transform">
-                      <div className="text-3xl font-bold text-yellow-300">100%</div>
-                      <div className="text-sm text-blue-100">Quality</div>
-                    </div>
-                    <div className="bg-white bg-opacity-10 backdrop-blur rounded-lg p-4 transform hover:scale-105 transition-transform">
-                      <div className="text-3xl font-bold text-yellow-300">24/7</div>
-                      <div className="text-sm text-blue-100">Support</div>
+                    <div className="rounded-2xl bg-accent-500/15 p-3 text-accent-300">
+                      <svg className="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 014 16.5v-11zM4 16.5A2.5 2.5 0 016.5 14H20M8 7h8M8 10h5" />
+                      </svg>
                     </div>
                   </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="rounded-2xl border border-white/10 bg-[#0d1a2e]/35 p-4">
+                      <div className="text-3xl font-bold text-accent-300">{availableSchools.length}</div>
+                      <div className="mt-1 text-sm text-blue-100">{t('home.stats.partnerSchools')}</div>
+                    </div>
+                    <div className="rounded-2xl border border-white/10 bg-[#0d1a2e]/35 p-4">
+                      <div className="text-3xl font-bold text-accent-300">{totalProducts}</div>
+                      <div className="mt-1 text-sm text-blue-100">{t('home.stats.products')}</div>
+                    </div>
+                    <div className="rounded-2xl border border-white/10 bg-[#0d1a2e]/35 p-4">
+                      <div className="text-3xl font-bold text-accent-300">100%</div>
+                      <div className="mt-1 text-sm text-blue-100">{t('home.stats.quality')}</div>
+                    </div>
+                    <div className="rounded-2xl border border-white/10 bg-[#0d1a2e]/35 p-4">
+                      <div className="text-3xl font-bold text-accent-300">24/7</div>
+                      <div className="text-sm text-blue-100">{t('home.stats.support')}</div>
+                    </div>
+                  </div>
+                  <Link href="/schools" className="mt-5 flex items-center justify-between rounded-2xl bg-white px-4 py-3 font-semibold text-gray-900 transition hover:bg-accent-50">
+                    <span>{t('home.preview.action')}</span>
+                    <svg className="h-5 w-5 text-primary-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 12h14m-6-6l6 6-6 6" />
+                    </svg>
+                  </Link>
                 </div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="py-16 sm:py-20">
+          <div className="mx-auto max-w-7xl">
+            <div className="mb-9 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+              <div className="max-w-2xl">
+                <p className="mb-2 text-sm font-semibold uppercase tracking-[0.16em] text-primary-700">{t('home.featured.eyebrow')}</p>
+                <h2 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">{t('home.featured.title')}</h2>
+                <p className="mt-3 text-base leading-7 text-gray-600">{t('home.featured.description')}</p>
+              </div>
+              <Link href="/schools" className="inline-flex items-center gap-2 self-start rounded-xl border border-gray-200 bg-white px-5 py-3 text-sm font-semibold text-gray-800 shadow-sm transition hover:border-primary-200 hover:text-primary-700 sm:self-auto">
+                {t('home.featured.viewAll')}
+                <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+
+            {schoolsLoading ? (
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-label={t('home.featured.loading')}>
+                {[0, 1, 2].map((item) => <div key={item} className="h-72 animate-pulse rounded-3xl border border-gray-200 bg-white" />)}
+              </div>
+            ) : featuredSchools.length ? (
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {featuredSchools.map((school) => <SchoolCard key={school._id || school.id} school={school} />)}
+              </div>
+            ) : (
+              <div className="rounded-3xl border border-dashed border-gray-300 bg-white px-6 py-12 text-center">
+                <h3 className="text-lg font-semibold text-gray-900">{t('home.featured.emptyTitle')}</h3>
+                <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-gray-600">{t('home.featured.emptyDescription')}</p>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className="rounded-3xl bg-white px-5 py-14 shadow-soft sm:px-10 sm:py-16">
+          <div className="mx-auto max-w-7xl">
+            <div className="mx-auto mb-10 max-w-2xl text-center">
+              <p className="mb-2 text-sm font-semibold uppercase tracking-[0.16em] text-primary-700">{t('home.steps.eyebrow')}</p>
+              <h2 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">{t('home.steps.title')}</h2>
+              <p className="mt-3 text-gray-600">{t('home.steps.description')}</p>
+            </div>
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+              {['chooseSchool', 'pickUniform', 'placeOrder'].map((step, index) => (
+                <div key={step} className="rounded-2xl border border-gray-200 bg-gray-50/70 p-6 sm:p-7">
+                  <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-primary-700 text-sm font-bold text-white">{`0${index + 1}`}</div>
+                  <h3 className="text-lg font-semibold text-gray-900">{t(`home.steps.${step}.title`)}</h3>
+                  <p className="mt-2 text-sm leading-6 text-gray-600">{t(`home.steps.${step}.description`)}</p>
+                </div>
+              ))}
             </div>
           </div>
         </section>
@@ -269,10 +346,10 @@ export default function Home(){
         </section> */}
 
         {/* Trust Badges Section */}
-        <section className="py-16 bg-gradient-to-r from-blue-600 to-indigo-700 text-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section className="brand-cta -mx-4 mt-16 px-4 py-16 text-white sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+          <div className="mx-auto max-w-7xl">
             <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold mb-4">Why Parents Trust Araj Uniforms</h2>
+              <h2 className="text-3xl md:text-4xl font-bold mb-4">{t('home.trust.title')}</h2>
             </div>
             
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
@@ -281,8 +358,8 @@ export default function Home(){
                   <svg className="w-12 h-12 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  <h3 className="font-semibold mb-1">Quality Assured</h3>
-                  <p className="text-sm text-blue-100">Premium materials</p>
+                  <h3 className="font-semibold mb-1">{t('home.trust.qualityAssured')}</h3>
+                  <p className="text-sm text-blue-100">{t('home.trust.premiumMaterials')}</p>
                 </div>
               </div>
               
@@ -291,8 +368,8 @@ export default function Home(){
                   <svg className="w-12 h-12 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  <h3 className="font-semibold mb-1">Best Prices</h3>
-                  <p className="text-sm text-blue-100">Affordable quality</p>
+                  <h3 className="font-semibold mb-1">{t('home.trust.bestPrices')}</h3>
+                  <p className="text-sm text-blue-100">{t('home.trust.affordableQuality')}</p>
                 </div>
               </div>
               
@@ -301,8 +378,8 @@ export default function Home(){
                   <svg className="w-12 h-12 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                   </svg>
-                  <h3 className="font-semibold mb-1">Fast Delivery</h3>
-                  <p className="text-sm text-blue-100">Quick shipping</p>
+                  <h3 className="font-semibold mb-1">{t('home.trust.fastDelivery')}</h3>
+                  <p className="text-sm text-blue-100">{t('home.trust.quickShipping')}</p>
                 </div>
               </div>
               
@@ -311,8 +388,8 @@ export default function Home(){
                   <svg className="w-12 h-12 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192L5.636 18.364M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
                   </svg>
-                  <h3 className="font-semibold mb-1">24/7 Support</h3>
-                  <p className="text-sm text-blue-100">Always here to help</p>
+                  <h3 className="font-semibold mb-1">{t('home.trust.support')}</h3>
+                  <p className="text-sm text-blue-100">{t('home.trust.alwaysHereToHelp')}</p>
                 </div>
               </div>
             </div>

@@ -1,15 +1,19 @@
-import create from 'zustand'
+import { create } from 'zustand'
 
 const useToast = create((set)=>({
   show: false,
   message: '',
+  type: 'info',
   timeoutId: null,
-  showToast: (message, ms = 2000) => set((state, _)=>{
+  showToast: (message, type = 'info', ms = 2000) => set((state)=>{
     if(state.timeoutId) clearTimeout(state.timeoutId)
-    const id = setTimeout(()=> set({ show:false, message:'', timeoutId:null }), ms)
-    return { show:true, message, timeoutId: id }
+    const id = setTimeout(()=> set({ show:false, message:'', type:'info', timeoutId:null }), ms)
+    return { show:true, message, type, timeoutId: id }
   }),
-  hideToast: ()=> set({ show:false, message:'' })
+  hideToast: ()=> set((state)=>{
+    if(state.timeoutId) clearTimeout(state.timeoutId)
+    return { show:false, message:'', type:'info', timeoutId:null }
+  })
 }))
 
 export default useToast

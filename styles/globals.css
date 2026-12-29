@@ -4,6 +4,18 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  color-scheme: light;
+  --color-ink: #17243b;
+  --color-muted: #64748b;
+  --color-primary: #294d9b;
+  --color-primary-strong: #1d376f;
+  --color-accent: #e6b867;
+  --color-surface: #ffffff;
+  --color-canvas: #f5f7fb;
+  --color-border: #e4e9f1;
+}
+
 /* Base layer reset and improvements */
 @layer base {
   html {
@@ -11,9 +23,30 @@
   }
 
   body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    color: var(--color-ink);
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #94a3b8;
   }
 
   html,
@@ -23,9 +56,9 @@
   }
 
   /* Focus styles for accessibility */
-  *:focus {
-    outline: 2px solid theme('colors.primary.500');
-    outline-offset: 2px;
+  *:focus-visible {
+    outline: 3px solid rgba(49, 93, 202, 0.65);
+    outline-offset: 3px;
   }
 
   *:focus:not(:focus-visible) {
@@ -49,6 +82,11 @@
 
   ::-webkit-scrollbar-thumb:hover {
     background: theme('colors.gray.400');
+  }
+
+  ::selection {
+    color: #17243b;
+    background: rgba(230, 184, 103, 0.45);
   }
 }
 
@@ -171,6 +209,46 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
+
+  .brand-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: #fff;
+    background:
+      radial-gradient(ellipse at 82% 18%, rgba(84, 121, 201, 0.35), transparent 34%),
+      linear-gradient(125deg, #14233b 0%, #1a3159 58%, #233d73 100%);
+  }
+
+  .brand-hero h1 {
+    letter-spacing: -0.035em;
+  }
+
+  .brand-hero .hero-highlight {
+    color: var(--color-accent);
+  }
+
+  .brand-cta {
+    background:
+      radial-gradient(ellipse at 15% 100%, rgba(84, 121, 201, 0.3), transparent 38%),
+      linear-gradient(125deg, #14233b 0%, #1d376f 100%);
+  }
+
+  .surface-card {
+    @apply rounded-2xl border border-gray-200 bg-white shadow-soft transition-all duration-200;
+  }
+
+  .surface-card-interactive {
+    @apply surface-card hover:-translate-y-1 hover:shadow-medium;
+  }
+
+  .site-nav > a {
+    @apply rounded-xl px-3 py-2 text-sm;
+  }
+
+  .site-mobile-nav > a {
+    @apply rounded-xl px-3 py-3;
+  }
 }
 
 /* Utility layer for custom animations and effects */
@@ -216,5 +294,20 @@
 @media print {
   .no-print {
     display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

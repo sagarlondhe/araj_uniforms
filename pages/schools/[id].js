@@ -38,7 +38,12 @@ export default function SchoolPage({query}){
     className: selectedClass || (school?.classes && school.classes[0]) || ''
   }
 
-  const filteredProducts = products.filter(p=> selectedGender ? p.gender===selectedGender : true)
+  const activeClass = selectedClass || school?.classes?.[0]
+  const filteredProducts = (Array.isArray(products) ? products : []).filter((product) => {
+    const matchesClass = !activeClass || Number(product.class) === Number(activeClass)
+    const matchesGender = !selectedGender || product.gender === selectedGender
+    return matchesClass && matchesGender
+  })
   const productCount = filteredProducts.length
 
   if(!school) return (
@@ -65,7 +70,7 @@ export default function SchoolPage({query}){
       <Header />
       
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-800 text-white overflow-hidden">
+      <section className="brand-hero">
         <div className="absolute inset-0 bg-black opacity-10"></div>
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <div className="text-center">
@@ -82,7 +87,7 @@ export default function SchoolPage({query}){
               <div className="flex-1 text-center lg:text-left">
                 <h1 className="text-4xl md:text-5xl font-bold mb-4">
                   {school.name}
-                  <span className="block text-yellow-300">Uniforms</span>
+                  <span className="hero-highlight block">Uniforms</span>
                 </h1>
                 <div className="flex items-center justify-center lg:justify-start space-x-3 text-xl text-blue-100">
                   <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -248,7 +253,7 @@ export default function SchoolPage({query}){
         </section>
         
         {/* Back to Schools CTA */}
-        <section className="py-16 bg-gradient-to-r from-blue-600 to-indigo-700 text-white">
+        <section className="brand-cta py-16 text-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-4xl mx-auto">
               <h2 className="text-3xl md:text-4xl font-bold mb-6">

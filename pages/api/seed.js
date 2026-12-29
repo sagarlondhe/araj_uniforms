@@ -1,7 +1,7 @@
 import dbConnect from '../../lib/dbConnect'
 import School from '../../models/School'
 import Product from '../../models/Product'
-import { withAuth } from '../../lib/middleware'
+import { requireAdmin } from '../../lib/auth'
 
 async function seedHandler(req, res) {
   if (req.method !== 'POST') {
@@ -26,4 +26,16 @@ async function seedHandler(req, res) {
   }
 }
 
-export default withAuth(seedHandler, ['admin'])
+export default async function handler(req, res) {
+  try {
+    await requireAdmin(req)
+  } catch (error) {
+    if (!error.statusCode) console.error('Seed authorization error:', error)
+    const status = error.statusCode || 500
+    return res.status(status).json({
+      error: status === 401 ? 'Unauthorized' : status === 403 ? 'Forbidden' : 'Internal server error'
+    })
+  }
+
+  return seedHandler(req, res)
+}

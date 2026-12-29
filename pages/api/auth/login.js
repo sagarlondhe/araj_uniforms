@@ -42,7 +42,8 @@ export default async function handler(req, res) {
     const token = signToken({
       userId: user._id,
       email: user.email,
-      role: user.role
+      role: user.role,
+      adminUserAuth: user.role === 'admin'
     })
 
     // Set HTTP-only cookie

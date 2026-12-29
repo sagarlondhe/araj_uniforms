@@ -1,9 +1,10 @@
-import create from 'zustand'
+import { create } from 'zustand'
 
 const useCart = create((set)=>({
   items: [],
   meta: { schoolName: '', className: '' },
   error: null,
+  hasHydrated: false,
   addItem: (item)=>set((s)=>{
     // Check if cart is empty or item is from same school
     if (s.items.length > 0 && s.items[0].schoolId !== item.schoolId) {
@@ -58,16 +59,7 @@ const useCart = create((set)=>({
   clearError: ()=>set({ error: null }),
   setMeta: (meta)=>set({ meta }),
   clear: ()=>set({items:[], meta: { schoolName: '', className: '' }, error: null}),
-  hydrate: (state)=>set(state)
+  hydrate: (state)=>set({ ...state, hasHydrated: true })
 }))
-
-// persist to localStorage
-if(typeof window !== 'undefined'){
-  const stored = localStorage.getItem('cart')
-  if(stored) {
-    try{ useCart.getState().hydrate(JSON.parse(stored)) }catch(e){}
-  }
-  useCart.subscribe((s)=> localStorage.setItem('cart', JSON.stringify({ items: s.items, meta: s.meta })))
-}
 
 export default useCart

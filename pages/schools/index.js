@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react'
 import Head from 'next/head'
 import Link from 'next/link'
+import { useTranslation } from 'react-i18next'
 import Header from '../../components/Header'
 import Footer from '../../components/Footer'
 import SchoolCard from '../../components/SchoolCard'
 
 export default function Schools() {
+  const { t } = useTranslation()
   const [schools, setSchools] = useState([])
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
@@ -60,24 +62,24 @@ export default function Schools() {
   return (
     <>
       <Head>
-        <title>Select Your School - Araj Uniforms</title>
-        <meta name="description" content="Find and select your school to browse available uniforms" />
+        <title>{`${t('schoolsPage.pageTitle')} | ${t('common.appName')}`}</title>
+        <meta name="description" content={t('schoolsPage.metaDescription')} />
       </Head>
 
       <div className="min-h-screen bg-gray-50 flex flex-col">
         <Header />
         
         {/* Hero Section */}
-        <section className="relative bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 text-white overflow-hidden">
+        <section className="brand-hero">
           <div className="absolute inset-0 bg-black opacity-10"></div>
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
             <div className="text-center">
               <h1 className="text-4xl md:text-5xl font-bold mb-6">
-                Find Your
-                <span className="block text-yellow-300">Perfect School Uniform</span>
+                {t('schoolsPage.heroTitle')}
+                <span className="hero-highlight block">{t('schoolsPage.heroHighlight')}</span>
               </h1>
               <p className="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
-                Search from our extensive network of schools to find the exact uniforms you need
+                {t('schoolsPage.heroDescription')}
               </p>
               
               {/* Enhanced Search Bar */}
@@ -89,7 +91,7 @@ export default function Schools() {
                     </svg>
                     <input
                       type="text"
-                      placeholder="Search for your school by name or location..."
+                      placeholder={t('schoolsPage.searchPlaceholder')}
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
                       className="flex-1 px-4 py-4 bg-transparent text-white placeholder-blue-200 focus:outline-none text-lg"
@@ -112,17 +114,17 @@ export default function Schools() {
               <div className="flex items-center justify-center space-x-12 text-lg">
                 <div className="text-center">
                   <div className="text-3xl font-bold text-yellow-300">{filteredSchools.length}</div>
-                  <div className="text-blue-100">Schools Found</div>
+                  <div className="text-blue-100">{t('schoolsPage.schoolsFoundLabel')}</div>
                 </div>
                 <div className="text-center">
                   <div className="text-3xl font-bold text-yellow-300">{locations.length - 1}</div>
-                  <div className="text-blue-100">Locations</div>
+                  <div className="text-blue-100">{t('schoolsPage.locationsLabel')}</div>
                 </div>
                 <div className="text-center">
                   <div className="text-3xl font-bold text-yellow-300">
-                    {classes.length > 1 ? `${Math.min(...classes.filter(c => c !== 'all'))}-${Math.max(...classes.filter(c => c !== 'all'))}` : 'N/A'}
+                    {classes.length > 1 ? `${Math.min(...classes.filter(c => c !== 'all'))}-${Math.max(...classes.filter(c => c !== 'all'))}` : t('schoolsPage.notAvailable')}
                   </div>
-                  <div className="text-blue-100">Classes</div>
+                  <div className="text-blue-100">{t('schoolsPage.classesLabel')}</div>
                 </div>
               </div>
             </div>
@@ -133,16 +135,16 @@ export default function Schools() {
         <section className="py-8 bg-white shadow-sm">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold text-gray-900">Filter Schools</h2>
+              <h2 className="text-2xl font-bold text-gray-900">{t('schoolsPage.filterSchools')}</h2>
               <div className="text-sm text-gray-600">
-                Showing {filteredSchools.length} of {schools.length} schools
+                {t('schoolsPage.showingSchools', { count: filteredSchools.length, total: schools.length })}
               </div>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
               {/* Location Filter */}
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Location</label>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">{t('schoolsPage.locationLabel')}</label>
                 <select
                   value={selectedLocation}
                   onChange={(e) => setSelectedLocation(e.target.value)}
@@ -150,7 +152,7 @@ export default function Schools() {
                 >
                   {locations.map(location => (
                     <option key={location} value={location}>
-                      {location === 'all' ? 'All Locations' : location}
+                      {location === 'all' ? t('schoolsPage.allLocations') : location}
                     </option>
                   ))}
                 </select>
@@ -158,7 +160,7 @@ export default function Schools() {
 
               {/* Class Filter */}
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Class</label>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">{t('schoolsPage.classLabel')}</label>
                 <select
                   value={selectedClass}
                   onChange={(e) => setSelectedClass(e.target.value)}
@@ -166,7 +168,7 @@ export default function Schools() {
                 >
                   {classes.map(cls => (
                     <option key={cls} value={cls}>
-                      {cls === 'all' ? 'All Classes' : `Class ${cls}`}
+                      {cls === 'all' ? t('schoolsPage.allClasses') : t('schoolsPage.classOption', { class: cls })}
                     </option>
                   ))}
                 </select>
@@ -174,14 +176,14 @@ export default function Schools() {
 
               {/* Sort By */}
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Sort By</label>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">{t('schoolsPage.sortBy')}</label>
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white"
                 >
-                  <option value="name">School Name</option>
-                  <option value="address">Location</option>
+                  <option value="name">{t('schoolsPage.schoolName')}</option>
+                  <option value="address">{t('schoolsPage.locationLabel')}</option>
                 </select>
               </div>
               
@@ -195,7 +197,7 @@ export default function Schools() {
                   }}
                   className="w-full px-6 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium"
                 >
-                  Clear All Filters
+                  {t('schoolsPage.clearAllFilters')}
                 </button>
               </div>
             </div>
@@ -203,10 +205,10 @@ export default function Schools() {
             {/* Active Filters */}
             {(searchTerm || selectedLocation !== 'all' || selectedClass !== 'all') && (
               <div className="mt-6 flex items-center flex-wrap gap-3">
-                <span className="text-sm font-medium text-gray-700">Active Filters:</span>
+                <span className="text-sm font-medium text-gray-700">{t('schoolsPage.activeFilters')}</span>
                 {searchTerm && (
                   <span className="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
-                    Search: {searchTerm}
+                    {t('schoolsPage.searchFilter')}: {searchTerm}
                     <button
                       onClick={() => setSearchTerm('')}
                       className="ml-2 text-blue-600 hover:text-blue-800 font-bold"
@@ -217,7 +219,7 @@ export default function Schools() {
                 )}
                 {selectedLocation !== 'all' && (
                   <span className="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
-                    Location: {selectedLocation}
+                    {t('schoolsPage.locationLabel')}: {selectedLocation}
                     <button
                       onClick={() => setSelectedLocation('all')}
                       className="ml-2 text-blue-600 hover:text-blue-800 font-bold"
@@ -228,7 +230,7 @@ export default function Schools() {
                 )}
                 {selectedClass !== 'all' && (
                   <span className="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
-                    Class: {selectedClass}
+                    {t('schoolsPage.classLabel')}: {selectedClass}
                     <button
                       onClick={() => setSelectedClass('all')}
                       className="ml-2 text-blue-600 hover:text-blue-800 font-bold"
@@ -249,7 +251,7 @@ export default function Schools() {
               <div className="flex justify-center items-center py-32">
                 <div className="text-center">
                   <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mx-auto mb-4"></div>
-                  <p className="text-gray-600 text-lg font-medium">Loading schools...</p>
+                  <p className="text-gray-600 text-lg font-medium">{t('schoolsPage.loadingSchools')}</p>
                 </div>
               </div>
             ) : filteredSchools.length === 0 ? (
@@ -259,11 +261,11 @@ export default function Schools() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                   </svg>
                 </div>
-                <h3 className="text-3xl font-bold text-gray-900 mb-3">No Schools Found</h3>
+                <h3 className="text-3xl font-bold text-gray-900 mb-3">{t('schoolsPage.noSchoolsFound')}</h3>
                 <p className="text-gray-600 text-lg mb-8 max-w-md mx-auto leading-relaxed">
                   {searchTerm || selectedLocation !== 'all' || selectedClass !== 'all'
-                    ? 'Try adjusting your search or filters to find more schools'
-                    : 'No schools are available at the moment. Please check back soon.'
+                    ? t('schoolsPage.adjustSearch')
+                    : t('schoolsPage.noSchoolsAvailable')
                   }
                 </p>
                 {(searchTerm || selectedLocation !== 'all' || selectedClass !== 'all') && (
@@ -273,9 +275,9 @@ export default function Schools() {
                       setSelectedLocation('all')
                       setSelectedClass('all')
                     }}
-                    className="px-8 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-all duration-300 font-medium text-lg shadow-soft hover:shadow-medium transform hover:-translate-y-0.5"
+                    className="rounded-xl bg-primary-700 px-8 py-3 text-lg font-semibold text-white shadow-soft transition hover:-translate-y-0.5 hover:bg-primary-800 hover:shadow-medium"
                   >
-                    Clear All Filters
+                    {t('schoolsPage.clearAllFilters')}
                   </button>
                 )}
               </div>
@@ -284,16 +286,16 @@ export default function Schools() {
                 <div className="mb-10 flex items-center justify-between border-b border-gray-200 pb-6">
                   <div>
                     <h2 className="text-3xl font-bold text-gray-900 mb-2">
-                      {filteredSchools.length} School{filteredSchools.length !== 1 ? 's' : ''} Found
+                      {t('schoolsPage.schoolCount', { count: filteredSchools.length })}
                     </h2>
                     <p className="text-gray-600">
-                      {filteredSchools.length} of {schools.length} total schools
+                      {t('schoolsPage.totalSchools', { count: filteredSchools.length, total: schools.length })}
                     </p>
                   </div>
                   <div className="hidden sm:block">
                     <div className="bg-blue-50 px-4 py-2 rounded-lg border border-blue-100">
                       <span className="text-sm font-medium text-blue-700">
-                        {filteredSchools.length} results
+                        {t('schoolsPage.results', { count: filteredSchools.length })}
                       </span>
                     </div>
                   </div>
@@ -315,21 +317,21 @@ export default function Schools() {
         </section>
 
         {/* Enhanced Help Section */}
-        <section className="py-20 bg-gradient-to-r from-blue-600 to-indigo-700 text-white">
+        <section className="brand-cta py-20 text-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-4xl mx-auto">
               <h2 className="text-3xl md:text-4xl font-bold mb-6">
-                Can't Find Your School?
+                {t('schoolsPage.cantFindSchool')}
               </h2>
               <p className="text-xl text-blue-100 mb-10 max-w-2xl mx-auto">
-                We're constantly adding new schools to our platform. Let us help you get the uniforms you need.
+                {t('schoolsPage.helpDescription')}
               </p>
               <div className="flex flex-col sm:flex-row gap-6 justify-center">
                 <Link href="/contact" className="px-8 py-4 bg-yellow-400 text-gray-900 rounded-lg hover:bg-yellow-300 transition-colors font-semibold text-lg inline-block text-center transform hover:scale-105">
-                  Contact Support
+                  {t('schoolsPage.contactSupport')}
                 </Link>
                 <Link href="/request-school" className="px-8 py-4 bg-white bg-opacity-20 backdrop-blur text-white rounded-lg hover:bg-opacity-30 transition-colors font-semibold text-lg border border-white border-opacity-30 transform hover:scale-105">
-                  Request Your School
+                  {t('schoolsPage.requestSchool')}
                 </Link>
               </div>
               
@@ -339,8 +341,8 @@ export default function Schools() {
                     <svg className="w-12 h-12 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <h3 className="font-semibold mb-2">Quick Response</h3>
-                    <p className="text-sm text-blue-100">We'll respond within 24 hours</p>
+                    <h3 className="font-semibold mb-2">{t('schoolsPage.quickResponse')}</h3>
+                    <p className="text-sm text-blue-100">{t('schoolsPage.responseTime')}</p>
                   </div>
                 </div>
                 <div className="text-center">
@@ -348,8 +350,8 @@ export default function Schools() {
                     <svg className="w-12 h-12 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <h3 className="font-semibold mb-2">Free Addition</h3>
-                    <p className="text-sm text-blue-100">No cost to add your school</p>
+                    <h3 className="font-semibold mb-2">{t('schoolsPage.freeAddition')}</h3>
+                    <p className="text-sm text-blue-100">{t('schoolsPage.noCost')}</p>
                   </div>
                 </div>
                 <div className="text-center">
@@ -357,8 +359,8 @@ export default function Schools() {
                     <svg className="w-12 h-12 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                     </svg>
-                    <h3 className="font-semibold mb-2">Fast Setup</h3>
-                    <p className="text-sm text-blue-100">Quick integration process</p>
+                    <h3 className="font-semibold mb-2">{t('schoolsPage.fastSetup')}</h3>
+                    <p className="text-sm text-blue-100">{t('schoolsPage.integrationProcess')}</p>
                   </div>
                 </div>
               </div>

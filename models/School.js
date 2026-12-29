@@ -32,7 +32,11 @@ SchoolSchema.methods.restore = function() {
 
 // Query middleware to exclude soft deleted documents by default
 SchoolSchema.pre(/^find/, function() {
-  if (!this.getQuery().includeDeleted) {
+  const query = this.getQuery()
+  const includeDeleted = query.includeDeleted === true
+  delete query.includeDeleted
+
+  if (!includeDeleted) {
     this.where({ isDeleted: { $ne: true } })
   }
 })

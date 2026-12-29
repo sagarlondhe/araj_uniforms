@@ -3,8 +3,10 @@ import Head from 'next/head'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import useToast from '../store/toastStore'
+import { useTranslation } from 'react-i18next'
 
 export default function Contact() {
+  const { t } = useTranslation()
   const showToast = useToast(s => s.showToast)
   const [formData, setFormData] = useState({
     name: '',
@@ -22,39 +24,39 @@ export default function Contact() {
     
     // Name validation
     if (!formData.name.trim()) {
-      newErrors.name = 'Name is required'
+      newErrors.name = t('contact.nameRequired')
     } else if (formData.name.trim().length < 3) {
-      newErrors.name = 'Name must be at least 3 characters long'
+      newErrors.name = t('contact.nameMinLength')
     } else if (!/^[a-zA-Z\s]+$/.test(formData.name.trim())) {
-      newErrors.name = 'Name can only contain letters and spaces'
+      newErrors.name = t('contact.nameLettersOnly')
     }
     
     // Email validation
     if (!formData.email.trim()) {
-      newErrors.email = 'Email is required'
+      newErrors.email = t('contact.emailRequired')
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = 'Please enter a valid email address'
+      newErrors.email = t('contact.emailInvalid')
     }
     
     // Phone validation
     if (!formData.phone.trim()) {
-      newErrors.phone = 'Phone number is required'
+      newErrors.phone = t('contact.phoneRequired')
     } else if (!/^[6-9]\d{9}$/.test(formData.phone.replace(/\s/g, ''))) {
-      newErrors.phone = 'Please enter a valid 10-digit Indian mobile number'
+      newErrors.phone = t('contact.phoneInvalid')
     }
     
     // Subject validation
     if (!formData.subject.trim()) {
-      newErrors.subject = 'Subject is required'
+      newErrors.subject = t('contact.subjectRequired')
     } else if (formData.subject.trim().length < 5) {
-      newErrors.subject = 'Subject must be at least 5 characters long'
+      newErrors.subject = t('contact.subjectMinLength')
     }
     
     // Message validation
     if (!formData.message.trim()) {
-      newErrors.message = 'Message is required'
+      newErrors.message = t('contact.messageRequired')
     } else if (formData.message.trim().length < 10) {
-      newErrors.message = 'Message must be at least 10 characters long'
+      newErrors.message = t('contact.messageMinLength')
     }
     
     setErrors(newErrors)
@@ -81,7 +83,7 @@ export default function Contact() {
     e.preventDefault()
     
     if (!validateForm()) {
-      showToast('Please fill in all required fields correctly', 'error')
+      showToast(t('contact.fillRequiredFields'), 'error')
       return
     }
     
@@ -99,7 +101,7 @@ export default function Contact() {
       const data = await response.json()
       
       if (response.ok) {
-        showToast('Message sent successfully! We\'ll get back to you soon.', 'success')
+        showToast(t('contact.messageSuccess'), 'success')
         setShowSuccess(true)
         
         // Reset form
@@ -112,12 +114,12 @@ export default function Contact() {
         })
         setErrors({})
       } else {
-        showToast(data.error || 'Failed to send message. Please try again.', 'error')
+        showToast(data.error || t('contact.messageFailed'), 'error')
       }
       
     } catch (error) {
       console.error('Error submitting contact form:', error)
-      showToast('Failed to send message. Please try again.', 'error')
+      showToast(t('contact.messageFailed'), 'error')
     } finally {
       setIsSubmitting(false)
     }
@@ -126,8 +128,8 @@ export default function Contact() {
   return (
     <>
       <Head>
-        <title>Contact Us - Araj Uniforms</title>
-        <meta name="description" content="Get in touch with Araj Uniforms for all your school uniform needs" />
+        <title>{`${t('contact.title')} | ${t('common.appName')}`}</title>
+        <meta name="description" content={t('contact.subtitle')} />
       </Head>
 
       <div className="min-h-screen bg-gray-50 flex flex-col">
@@ -135,19 +137,19 @@ export default function Contact() {
         
         <main className="w-full px-4 sm:px-6 lg:px-8 py-8 flex-grow">
           {/* Hero Section */}
-          <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-16 rounded-lg mb-8">
+          <section className="brand-hero mb-10 rounded-3xl px-4 py-16 sm:px-8">
             <div className="max-w-4xl mx-auto text-center px-4">
-              <h1 className="text-4xl md:text-5xl font-bold mb-4">Contact Us</h1>
+              <h1 className="text-4xl md:text-5xl font-bold mb-4">{t('contact.title')}</h1>
               <p className="text-xl text-blue-100">
-                Have questions about our school uniforms? We're here to help!
+                {t('contact.subtitle')}
               </p>
             </div>
           </section>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
             {/* Contact Form */}
-            <div className="bg-white rounded-lg shadow-sm border p-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-6">Send us a Message</h2>
+            <div className="rounded-3xl border border-gray-200 bg-white p-6 shadow-soft sm:p-8">
+              <h2 className="text-2xl font-bold text-gray-900 mb-6">{t('contact.sendMessage')}</h2>
               
               {showSuccess ? (
                 <div className="text-center py-12">
@@ -156,15 +158,15 @@ export default function Contact() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                   </div>
-                  <h3 className="text-3xl font-bold text-gray-900 mb-4">Message Sent Successfully!</h3>
+                  <h3 className="text-3xl font-bold text-gray-900 mb-4">{t('contact.successTitle')}</h3>
                   <p className="text-lg text-gray-600 mb-6">
-                    Thank you for contacting us. We'll get back to you within 24-48 hours.
+                    {t('contact.successDescription')}
                   </p>
                   <button
                     onClick={() => setShowSuccess(false)}
                     className="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
                   >
-                    Send Another Message
+                    {t('contact.sendAnother')}
                   </button>
                 </div>
               ) : (
@@ -172,7 +174,7 @@ export default function Contact() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Full Name *
+                      {t('contact.fullName')}
                     </label>
                     <input
                       type="text"
@@ -185,7 +187,7 @@ export default function Contact() {
                       className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition ${
                         errors.name ? 'border-red-300 bg-red-50' : 'border-gray-300'
                       }`}
-                      placeholder="Enter your full name"
+                      placeholder={t('contact.fullNamePlaceholder')}
                       pattern="[a-zA-Z\s]{3,}"
                     />
                     {errors.name && (
@@ -195,7 +197,7 @@ export default function Contact() {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Email Address *
+                      {t('contact.emailAddress')}
                     </label>
                     <input
                       type="email"
@@ -208,7 +210,7 @@ export default function Contact() {
                       className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition ${
                         errors.email ? 'border-red-300 bg-red-50' : 'border-gray-300'
                       }`}
-                      placeholder="your.email@example.com"
+                      placeholder={t('contact.emailPlaceholder')}
                       pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
                     />
                     {errors.email && (
@@ -232,7 +234,7 @@ export default function Contact() {
                     className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition ${
                       errors.phone ? 'border-red-300 bg-red-50' : 'border-gray-300'
                     }`}
-                    placeholder="Your 10-digit mobile number"
+                    placeholder={t('contact.phonePlaceholder')}
                     maxLength={10}
                     pattern="[6-9][0-9]{9}"
                     inputMode="numeric"
@@ -244,7 +246,7 @@ export default function Contact() {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Subject *
+                    {t('contact.subject')}
                   </label>
                   <input
                     type="text"
@@ -254,7 +256,7 @@ export default function Contact() {
                     className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition ${
                       errors.subject ? 'border-red-300 bg-red-50' : 'border-gray-300'
                     }`}
-                    placeholder="What is your message about?"
+                    placeholder={t('contact.subjectPlaceholder')}
                   />
                   {errors.subject && (
                     <p className="mt-1 text-sm text-red-600">{errors.subject}</p>
@@ -263,7 +265,7 @@ export default function Contact() {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Message *
+                    {t('contact.message')}
                   </label>
                   <textarea
                     name="message"
@@ -273,7 +275,7 @@ export default function Contact() {
                     className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition resize-none ${
                       errors.message ? 'border-red-300 bg-red-50' : 'border-gray-300'
                     }`}
-                    placeholder="Tell us more about your inquiry..."
+                    placeholder={t('contact.messagePlaceholder')}
                   />
                   {errors.message && (
                     <p className="mt-1 text-sm text-red-600">{errors.message}</p>
@@ -292,14 +294,14 @@ export default function Contact() {
                   {isSubmitting ? (
                     <>
                       <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                      <span>Sending...</span>
+                      <span>{t('contact.sending')}</span>
                     </>
                   ) : (
                     <>
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                       </svg>
-                      <span>Send Message</span>
+                      <span>{t('contact.send')}</span>
                     </>
                   )}
                 </button>
@@ -311,7 +313,7 @@ export default function Contact() {
             <div className="space-y-8">
               {/* Contact Details */}
               <div className="bg-white rounded-lg shadow-sm border p-8">
-                <h2 className="text-2xl font-bold text-gray-900 mb-6">Get in Touch</h2>
+                <h2 className="text-2xl font-bold text-gray-900 mb-6">{t('contact.getInTouch')}</h2>
                 
                 <div className="space-y-6">
                   <div className="flex items-start space-x-4">
@@ -322,7 +324,7 @@ export default function Contact() {
                       </svg>
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900 mb-1">Address</h3>
+                      <h3 className="font-semibold text-gray-900 mb-1">{t('contact.address')}</h3>
                       <p className="text-gray-600">123 School Street<br />Education City, State 12345<br />India</p>
                     </div>
                   </div>
@@ -334,7 +336,7 @@ export default function Contact() {
                       </svg>
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900 mb-1">Phone</h3>
+                      <h3 className="font-semibold text-gray-900 mb-1">{t('contact.phone')}</h3>
                       <p className="text-gray-600">+91 98765 43210</p>
                       <p className="text-gray-600">+91 98765 43211</p>
                     </div>
@@ -347,7 +349,7 @@ export default function Contact() {
                       </svg>
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900 mb-1">Email</h3>
+                      <h3 className="font-semibold text-gray-900 mb-1">{t('contact.email')}</h3>
                       <p className="text-gray-600">info@arajuniforms.com</p>
                       <p className="text-gray-600">support@arajuniforms.com</p>
                     </div>
@@ -360,7 +362,7 @@ export default function Contact() {
                       </svg>
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900 mb-1">Business Hours</h3>
+                      <h3 className="font-semibold text-gray-900 mb-1">{t('contact.businessHours')}</h3>
                       <p className="text-gray-600">Monday - Friday: 9:00 AM - 6:00 PM</p>
                       <p className="text-gray-600">Saturday: 9:00 AM - 2:00 PM</p>
                       <p className="text-gray-600">Sunday: Closed</p>
@@ -371,10 +373,10 @@ export default function Contact() {
 
               {/* Social Media */}
               <div className="bg-white rounded-lg shadow-sm border p-8">
-                <h2 className="text-2xl font-bold text-gray-900 mb-6">Follow Us</h2>
+                <h2 className="text-2xl font-bold text-gray-900 mb-6">{t('contact.followUs')}</h2>
                 
                 <div className="space-y-4">
-                  <p className="text-gray-600">Stay connected with us on social media for updates and offers!</p>
+                  <p className="text-gray-600">{t('contact.socialDescription')}</p>
                   
                   <div className="flex space-x-4">
                     <a href="#" className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center hover:bg-blue-100 transition-colors">

@@ -2,6 +2,10 @@ import dbConnect from '../../lib/dbConnect'
 import School from '../../models/School'
 
 export default async function handler(req, res) {
+  if (process.env.NODE_ENV === 'production') {
+    return res.status(404).end()
+  }
+
   try {
     await dbConnect()
     

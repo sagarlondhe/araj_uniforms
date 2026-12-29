@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { useRouter } from 'next/router'
 import useToast from '../store/toastStore'
 import useCart from '../store/cartStore'
+import { useTranslation } from 'react-i18next'
 
 export default function ProductCard({product, onAdd, schoolInfo, schoolNameMap}){
+  const { t } = useTranslation()
   const [isAdding, setIsAdding] = useState(false)
   const [showCartOption, setShowCartOption] = useState(false)
   const [selectedSize, setSelectedSize] = useState('')
@@ -11,13 +13,16 @@ export default function ProductCard({product, onAdd, schoolInfo, schoolNameMap})
   const [isWishlisted, setIsWishlisted] = useState(false)
   const router = useRouter()
   const showToast = useToast(s=>s.showToast)
+  const hasHydrated = useCart(s=>s.hasHydrated)
   const cartError = useCart(s=>s.error)
   const clearCartError = useCart(s=>s.clearError)
   const clearCart = useCart(s=>s.clear)
 
   const handleAdd = async () => {
+    if (!hasHydrated) return
+
     if (product.sizes && product.sizes.length > 0 && !selectedSize) {
-      showToast('Please select a size', 'warning')
+      showToast(t('productCard.selectSize'), 'warning')
       return
     }
 
@@ -39,16 +44,6 @@ export default function ProductCard({product, onAdd, schoolInfo, schoolNameMap})
         gender: product.gender || ''
       }
       
-      // Debug: Log product data when adding to cart
-      console.log('Adding to cart - Product data:', product)
-      console.log('Adding to cart - Item data:', itemToAdd)
-      console.log('Adding to cart - Image fields:', {
-        image: product.image,
-        imageUrl: product.imageUrl,
-        photo: product.photo,
-        picture: product.picture,
-        img: product.img
-      })
       const added = onAdd(itemToAdd)
       
       // Check if add was successful
@@ -70,7 +65,7 @@ export default function ProductCard({product, onAdd, schoolInfo, schoolNameMap})
         setSelectedSize('')
       }
     } catch (error) {
-      showToast('Failed to add to cart', 'error')
+      showToast(t('productCard.failedToAddToCart'), 'error')
     } finally {
       setIsAdding(false)
     }
@@ -87,7 +82,7 @@ export default function ProductCard({product, onAdd, schoolInfo, schoolNameMap})
 
   const handleWishlist = () => {
     setIsWishlisted(!isWishlisted)
-    showToast(isWishlisted ? 'Removed from wishlist' : 'Added to wishlist')
+    showToast(isWishlisted ? t('productCard.removedFromWishlist') : t('productCard.addedToWishlist'))
   }
 
   const handleQuickView = () => {
@@ -97,27 +92,30 @@ export default function ProductCard({product, onAdd, schoolInfo, schoolNameMap})
 
   return (
     <>
-      <div className="bg-white rounded-lg shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-200 group relative">
+      <div className="surface-card-interactive group relative overflow-hidden">
         {/* Product Image Container */}
         <div 
-          className="relative overflow-hidden bg-gray-50 cursor-pointer"
+          className="relative aspect-[4/5] overflow-hidden bg-gray-100"
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
           onClick={handleQuickView}
         >
           <img 
-            src={(product.image && !product.image.startsWith('http') ? `${window.location.origin}${product.image}` : product.image) || 'https://via.placeholder.com/300x400/f3f4f6/6b7280?text=No+Image'} 
+            src={product.image || 'https://via.placeholder.com/300x400/f3f4f6/6b7280?text=No+Image'}
             alt={product.name} 
-            className="w-full h-48 sm:h-64 md:h-80 object-cover transition-transform duration-500 group-hover:scale-105"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
           
           {/* Overlay on Hover */}
           <div className={`absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent transition-opacity duration-300 ${isHovered ? 'opacity-100' : 'opacity-0'}`}></div>
           
           {/* Quick Actions */}
-          <div className={`absolute top-3 right-3 space-y-2 transition-all duration-300 ${isHovered ? 'translate-x-0 opacity-100' : 'translate-x-4 opacity-0'}`}>
+          <div className={`absolute right-3 top-3 space-y-2 transition-all duration-300 ${isHovered ? 'translate-x-0 opacity-100' : 'translate-x-0 opacity-100 sm:translate-x-4 sm:opacity-0'}`}>
             <button 
               onClick={(e) => { e.stopPropagation(); handleWishlist(); }}
+              type="button"
+              aria-label={t(isWishlisted ? 'productCard.removeFromWishlist' : 'productCard.addToWishlist')}
+              aria-pressed={isWishlisted}
               className="w-9 h-9 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-red-50 transition-colors group"
             >
               <svg className={`w-4 h-4 transition-colors ${isWishlisted ? 'text-red-500' : 'text-gray-600 group-hover:text-red-500'}`} fill="currentColor" viewBox="0 0 20 20">
@@ -126,6 +124,8 @@ export default function ProductCard({product, onAdd, schoolInfo, schoolNameMap})
             </button>
             <button 
               onClick={(e) => { e.stopPropagation(); handleQuickView(); }}
+              type="button"
+              aria-label={t('common.view')}
               className="w-9 h-9 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-blue-50 transition-colors group"
             >
               <svg className="w-4 h-4 text-gray-600 group-hover:text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -138,29 +138,29 @@ export default function ProductCard({product, onAdd, schoolInfo, schoolNameMap})
           {/* Discount Badge */}
           {product.originalPrice && product.originalPrice > product.price && (
             <div className="absolute top-3 left-3 bg-red-600 text-white px-2 py-1 rounded text-xs font-bold">
-              {Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}% OFF
+              {Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}% {t('productCard.off')}
             </div>
           )}
           
           {/* New Badge */}
           {!product.originalPrice && (
             <div className="absolute top-3 left-3 bg-green-600 text-white px-2 py-1 rounded text-xs font-bold">
-              NEW
+              {t('productCard.new')}
             </div>
           )}
         </div>
 
         {/* Product Content */}
-        <div className="p-3 sm:p-4">
+        <div className="p-4 sm:p-5">
           {/* Brand/Category */}
           <div className="mb-2">
-            <span className="text-xs text-gray-500 uppercase tracking-wide font-semibold">
-              {product.gender === 'boys' ? 'BOYS' : product.gender === 'girls' ? 'GIRLS' : 'UNISEX'}
+            <span className="text-xs font-semibold uppercase tracking-[0.12em] text-gray-500">
+              {product.gender === 'boys' ? t('productCard.boys') : product.gender === 'girls' ? t('productCard.girls') : t('productCard.unisex')}
             </span>
           </div>
 
           {/* Product Name */}
-          <h3 className="text-xs sm:text-sm font-semibold text-gray-900 mb-2 sm:mb-3 line-clamp-2 hover:text-blue-600 transition-colors cursor-pointer" onClick={handleQuickView}>
+          <h3 className="mb-3 line-clamp-2 min-h-12 cursor-pointer text-sm font-semibold leading-6 text-gray-900 transition-colors hover:text-primary-700 sm:text-base" onClick={handleQuickView}>
             {product.name}
           </h3>
 
@@ -169,17 +169,19 @@ export default function ProductCard({product, onAdd, schoolInfo, schoolNameMap})
             <div className="mb-3">
               <div className="flex space-x-1">
                 {product.sizes.slice(0, 4).map((size, index) => (
-                  <span 
+                  <button
                     key={index}
-                    className={`text-xs px-2 py-1 border rounded cursor-pointer transition-colors ${
-                      selectedSize === size 
-                        ? 'border-blue-500 bg-blue-50 text-blue-700' 
+                    type="button"
+                    aria-pressed={selectedSize === size}
+                    className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                      selectedSize === size
+                        ? 'border-primary-600 bg-primary-50 text-primary-800'
                         : 'border-gray-300 hover:border-gray-400 text-gray-600'
                     }`}
                     onClick={() => setSelectedSize(size)}
                   >
                     {size}
-                  </span>
+                  </button>
                 ))}
                 {product.sizes.length > 4 && (
                   <span className="text-xs text-gray-500 px-2 py-1">+{product.sizes.length - 4}</span>
@@ -189,7 +191,7 @@ export default function ProductCard({product, onAdd, schoolInfo, schoolNameMap})
           )}
 
           {/* Price Section */}
-          <div className="flex items-center justify-between mb-2 sm:mb-3">
+          <div className="mb-3 flex items-center justify-between">
             <div className="flex items-baseline">
               <span className="text-base sm:text-lg font-bold text-gray-900">₹{product.price}</span>
               {product.originalPrice && product.originalPrice > product.price && (
@@ -198,7 +200,7 @@ export default function ProductCard({product, onAdd, schoolInfo, schoolNameMap})
             </div>
             {product.originalPrice && product.originalPrice > product.price && (
               <span className="text-xs text-green-600 font-semibold">
-                Save ₹{product.originalPrice - product.price}
+                {t('productCard.save')} ₹{product.originalPrice - product.price}
               </span>
             )}
           </div>
@@ -206,24 +208,24 @@ export default function ProductCard({product, onAdd, schoolInfo, schoolNameMap})
           {/* Add to Cart Button */}
           <button 
             onClick={handleAdd}
-            disabled={isAdding}
-            className={`w-full py-2 sm:py-2.5 px-3 sm:px-4 rounded-md font-semibold text-xs sm:text-sm transition-all duration-200 flex items-center justify-center space-x-1 sm:space-x-2 ${
-              isAdding 
-                ? 'bg-gray-300 text-gray-500 cursor-not-allowed' 
-                : 'bg-orange-500 hover:bg-orange-600 text-white shadow-sm hover:shadow-md'
+            disabled={isAdding || !hasHydrated}
+            className={`flex w-full items-center justify-center space-x-2 rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200 ${
+              isAdding
+                ? 'cursor-not-allowed bg-gray-200 text-gray-500'
+                : 'bg-primary-700 text-white shadow-soft hover:bg-primary-800 hover:shadow-medium'
             }`}
           >
             {isAdding ? (
               <>
                 <div className="w-4 h-4 border-2 border-gray-500 border-t-transparent rounded-full animate-spin"></div>
-                <span>Adding...</span>
+                <span>{t('productCard.adding')}</span>
               </>
             ) : (
               <>
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                 </svg>
-                <span>Add to Cart</span>
+                <span>{t('productCard.addToCart')}</span>
               </>
             )}
           </button>
@@ -232,8 +234,8 @@ export default function ProductCard({product, onAdd, schoolInfo, schoolNameMap})
 
       {/* Success Modal */}
       {showCartOption && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg p-6 max-w-sm w-full">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/60 p-4 backdrop-blur-sm">
+          <div role="dialog" aria-modal="true" aria-labelledby="cart-result-title" className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-strong">
             <div className="text-center">
               {cartError ? (
                 <>
@@ -243,7 +245,7 @@ export default function ProductCard({product, onAdd, schoolInfo, schoolNameMap})
                     </svg>
                   </div>
                   
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">School Conflict</h3>
+                  <h3 id="cart-result-title" className="mb-2 text-lg font-semibold text-gray-900">{t('productCard.schoolConflict')}</h3>
                   <p className="text-sm text-gray-600 mb-6">
                     {cartError}
                   </p>
@@ -256,13 +258,13 @@ export default function ProductCard({product, onAdd, schoolInfo, schoolNameMap})
                       }}
                       className="w-full bg-orange-600 hover:bg-orange-700 text-white font-semibold py-2 px-4 rounded transition-colors"
                     >
-                      Clear Cart & Add This Item
+                      {t('productCard.clearCartAddItem')}
                     </button>
                     <button
                       onClick={handleContinueShopping}
                       className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-2 px-4 rounded transition-colors"
                     >
-                      Keep Current Cart
+                      {t('productCard.keepCurrentCart')}
                     </button>
                   </div>
                 </>
@@ -274,12 +276,12 @@ export default function ProductCard({product, onAdd, schoolInfo, schoolNameMap})
                     </svg>
                   </div>
                   
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Added to Cart!</h3>
+                  <h3 id="cart-result-title" className="mb-2 text-lg font-semibold text-gray-900">{t('productCard.addedToCart')}</h3>
                   <p className="text-sm text-gray-600 mb-6">
                     {product.name}
                     {selectedSize && <span> (Size: {selectedSize})</span>}
                     <br />
-                    has been added to your cart.
+                    {t('productCard.hasBeenAdded')}
                   </p>
                   
                   <div className="space-y-2">
@@ -287,13 +289,13 @@ export default function ProductCard({product, onAdd, schoolInfo, schoolNameMap})
                       onClick={handleViewCart}
                       className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded transition-colors"
                     >
-                      View Cart
+                      {t('productCard.viewCart')}
                     </button>
                     <button
                       onClick={handleContinueShopping}
                       className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-2 px-4 rounded transition-colors"
                     >
-                      Continue Shopping
+                      {t('productCard.continueShopping')}
                     </button>
                   </div>
                 </>

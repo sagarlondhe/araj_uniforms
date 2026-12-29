@@ -1,12 +1,15 @@
 import dbConnect from '../../../lib/dbConnect'
 import School from '../../../models/School'
-import { requireAuth } from '../../../lib/auth'
+import { requireAdmin } from '../../../lib/auth'
 
 export default async function handler(req,res){
   try{
-    requireAuth(req)
-  }catch(e){
-    return res.status(401).json({ error: 'Unauthorized' })
+    await requireAdmin(req)
+  }catch(error){
+    if (!error.statusCode) console.error('Admin authorization error:', error)
+    return res.status(error.statusCode || 500).json({
+      error: error.statusCode === 403 ? 'Forbidden' : error.statusCode === 401 ? 'Unauthorized' : 'Internal server error'
+    })
   }
 
   await dbConnect()

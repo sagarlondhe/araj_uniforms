@@ -4,8 +4,10 @@ import Head from 'next/head'
 import Link from 'next/link'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
+import { useTranslation } from 'react-i18next'
 
 export default function Login() {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState({
     email: '',
     password: ''
@@ -40,7 +42,7 @@ export default function Login() {
       const data = await response.json()
 
       if (response.ok) {
-        setSuccess('Login successful! Redirecting...')
+        setSuccess(t('login.loginSuccessful'))
         
         // Store token in localStorage for client-side access
         if (typeof window !== 'undefined') {
@@ -50,14 +52,21 @@ export default function Login() {
 
         // Redirect to admin page or intended destination
         setTimeout(() => {
-          const redirectUrl = router.query.redirect || '/admin'
+          const requestedRedirect = typeof router.query.redirect === 'string'
+            && router.query.redirect.startsWith('/')
+            && !router.query.redirect.startsWith('//')
+            ? router.query.redirect
+            : null
+          const redirectUrl = data.user.role === 'admin'
+            ? requestedRedirect || '/admin'
+            : requestedRedirect && requestedRedirect !== '/admin' ? requestedRedirect : '/'
           router.push(redirectUrl)
         }, 1000)
       } else {
-        setError(data.message || 'Login failed')
+        setError(data.message || t('login.loginFailed'))
       }
     } catch (err) {
-      setError('Network error. Please try again.')
+      setError(t('login.networkError'))
     } finally {
       setLoading(false)
     }
@@ -66,24 +75,24 @@ export default function Login() {
   return (
     <>
       <Head>
-        <title>Login - Admin Dashboard</title>
-        <meta name="description" content="Login to access admin dashboard" />
+        <title>{`${t('login.title')} ${t('login.subtitle')} | ${t('common.appName')}`}</title>
+        <meta name="description" content={t('login.description')} />
       </Head>
 
       <div className="min-h-screen bg-gray-50 flex flex-col">
         <Header />
         
         {/* Hero Section */}
-        <section className="relative bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-800 text-white overflow-hidden">
+        <section className="brand-hero">
           <div className="absolute inset-0 bg-black opacity-10"></div>
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
             <div className="text-center">
               <h1 className="text-4xl md:text-5xl font-bold mb-4">
-                Admin
-                <span className="block text-yellow-300">Login</span>
+                {t('login.title')}
+                <span className="hero-highlight block">{t('login.subtitle')}</span>
               </h1>
               <p className="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
-                Access your admin dashboard to manage schools, products, and orders
+                {t('login.description')}
               </p>
             </div>
           </div>
@@ -92,9 +101,9 @@ export default function Login() {
         {/* Login Form Section */}
         <section className="py-20 bg-gray-50 flex-grow">
           <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+            <div className="overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-medium">
               {/* Form Header */}
-              <div className="bg-gradient-to-r from-blue-600 to-indigo-700 px-8 py-6">
+              <div className="bg-[#1d376f] px-8 py-6">
                 <div className="text-center">
                   <div className="mx-auto h-16 w-16 flex items-center justify-center rounded-full bg-white bg-opacity-20 backdrop-blur mb-4">
                     <svg className="h-8 w-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -102,10 +111,10 @@ export default function Login() {
                     </svg>
                   </div>
                   <h2 className="text-2xl font-bold text-white">
-                    Welcome Back
+                    {t('login.welcomeBack')}
                   </h2>
                   <p className="text-blue-100 mt-2">
-                    Sign in to access your admin dashboard
+                    {t('login.signInToAccess')}
                   </p>
                 </div>
               </div>
@@ -134,7 +143,7 @@ export default function Login() {
                   <div className="space-y-5">
                     <div>
                       <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-2">
-                        Email Address
+                        {t('login.email')}
                       </label>
                       <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -151,14 +160,14 @@ export default function Login() {
                           value={formData.email}
                           onChange={handleChange}
                           className="appearance-none relative block w-full pl-10 pr-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm transition-colors"
-                          placeholder="Enter your email address"
+                          placeholder={t('login.emailPlaceholder')}
                         />
                       </div>
                     </div>
                     
                     <div>
                       <label htmlFor="password" className="block text-sm font-semibold text-gray-700 mb-2">
-                        Password
+                        {t('login.password')}
                       </label>
                       <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -175,7 +184,7 @@ export default function Login() {
                           value={formData.password}
                           onChange={handleChange}
                           className="appearance-none relative block w-full pl-10 pr-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm transition-colors"
-                          placeholder="Enter your password"
+                          placeholder={t('login.passwordPlaceholder')}
                         />
                       </div>
                     </div>
@@ -190,13 +199,13 @@ export default function Login() {
                         className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
                       />
                       <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-700">
-                        Remember me
+                        {t('login.rememberMe')}
                       </label>
                     </div>
 
                     <div className="text-sm">
                       <Link href="/forgot-password" className="font-medium text-blue-600 hover:text-blue-500 transition-colors">
-                        Forgot your password?
+                        {t('login.forgotPassword')}
                       </Link>
                     </div>
                   </div>
@@ -205,7 +214,7 @@ export default function Login() {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-semibold rounded-lg text-white bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 transform hover:scale-[1.02] shadow-lg"
+                      className="group relative flex w-full justify-center rounded-xl border border-transparent bg-primary-700 px-4 py-3 text-sm font-semibold text-white shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary-800 hover:shadow-medium focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {loading ? (
                         <>
@@ -213,14 +222,14 @@ export default function Login() {
                             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                           </svg>
-                          Signing in...
+                          {t('login.signingIn')}
                         </>
                       ) : (
                         <>
                           <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
                           </svg>
-                          Sign In
+                          {t('login.signIn')}
                         </>
                       )}
                     </button>
@@ -230,9 +239,9 @@ export default function Login() {
                 {/* Footer Links */}
                 <div className="mt-8 text-center space-y-3">
                   <p className="text-sm text-gray-600">
-                    Don't have an account?{' '}
+                    {t('login.dontHaveAccount')}{' '}
                     <Link href="/register" className="font-medium text-blue-600 hover:text-blue-500 transition-colors">
-                      Create a new account
+                      {t('login.createAccount')}
                     </Link>
                   </p>
                   
@@ -241,7 +250,7 @@ export default function Login() {
                       <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                       </svg>
-                      Back to Home
+                      {t('login.backToHome')}
                     </Link>
                   </div>
                 </div>
@@ -255,7 +264,7 @@ export default function Login() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                 </svg>
                 <span className="text-sm text-blue-700">
-                  Secure login with encrypted data transmission
+                  {t('login.secureLogin')}
                 </span>
               </div>
             </div>

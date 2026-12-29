@@ -8,7 +8,7 @@ async function fetchJSON(url, opts = {}){
   const headers = opts.headers ? {...opts.headers} : {}
   if(token) headers['Authorization'] = `Bearer ${token}`
   const res = await fetch(url, {...opts, headers})
-  if(res.status === 401) {
+  if(res.status === 401 || res.status === 403) {
     // Token expired or invalid
     if(typeof window !== 'undefined') {
       localStorage.removeItem('authToken')
@@ -16,6 +16,9 @@ async function fetchJSON(url, opts = {}){
       window.location.href = '/login?redirect=/admin'
     }
     return null
+  }
+  if (!res.ok) {
+    throw new Error(`Admin request failed with status ${res.status}`)
   }
   return res.json()
 }
@@ -79,6 +82,10 @@ export default function Admin(){
     
     try {
       const parsedUser = JSON.parse(userData)
+      if (parsedUser.role !== 'admin') {
+        router.replace('/')
+        return
+      }
       setUser(parsedUser)
       setLoading(false)
     } catch (error) {
@@ -111,12 +118,16 @@ export default function Admin(){
   }, [schoolClassDropdown, productClassDropdown, productSizesDropdown])
 
   async function loadData(){
-    const s = await fetchJSON('/api/admin/schools')
-    const p = await fetchJSON('/api/admin/products')
-    const sr = await fetchJSON('/api/school-requests')
-    setSchools(s)
-    setProducts(p)
-    setSchoolRequests(sr || [])
+    try {
+      const s = await fetchJSON('/api/admin/schools')
+      const p = await fetchJSON('/api/admin/products')
+      const sr = await fetchJSON('/api/school-requests')
+      setSchools(Array.isArray(s) ? s : [])
+      setProducts(Array.isArray(p) ? p : [])
+      setSchoolRequests(Array.isArray(sr) ? sr : [])
+    } catch (error) {
+      console.error('Failed to load admin data:', error)
+    }
   }
 
   async function uploadImageFile(file){
@@ -124,9 +135,14 @@ export default function Admin(){
     const reader = new FileReader()
     return await new Promise((res, rej)=>{
       reader.onload = async ()=>{
-        const dataUrl = reader.result
-        const out = await fetchJSON('/api/admin/upload', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ image: dataUrl }) })
-        res(out.url)
+        try {
+          const dataUrl = reader.result
+          const out = await fetchJSON('/api/admin/upload', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ image: dataUrl }) })
+          if (!out.url) throw new Error(out.error || 'Image upload failed')
+          res(out.url)
+        } catch (error) {
+          rej(error)
+        }
       }
       reader.onerror = rej
       reader.readAsDataURL(file)
@@ -317,38 +333,16 @@ export default function Admin(){
       <Header />
       
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-800 text-white overflow-hidden">
-        <div className="absolute inset-0 bg-black opacity-10"></div>
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <div className="text-center">
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">
-              Admin Dashboard
-              <span className="block text-yellow-300">Manage Schools & Products</span>
-            </h1>
-            <div className="flex items-center justify-center space-x-3 text-xl text-blue-100">
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-              </svg>
-              <span>Welcome, {user?.name}</span>
-            </div>
-            <div className="mt-6 flex items-center justify-center space-x-6">
-              <div className="bg-white bg-opacity-20 backdrop-blur rounded-lg px-6 py-3">
-                <div className="text-2xl font-bold text-yellow-300">{schools.length}</div>
-                <div className="text-sm text-blue-100">Schools</div>
-              </div>
-              <div className="bg-white bg-opacity-20 backdrop-blur rounded-lg px-6 py-3">
-                <div className="text-2xl font-bold text-yellow-300">{products.length}</div>
-                <div className="text-sm text-blue-100">Products</div>
-              </div>
-            </div>
+      <section className="border-b border-gray-200 bg-white">
+        <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-8 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+          <div>
+            <p className="mb-2 text-sm font-semibold uppercase tracking-[0.16em] text-primary-700">Workspace</p>
+            <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">Admin dashboard</h1>
+            <p className="mt-2 text-sm text-gray-600">Welcome back, {user?.name}. Manage your schools, products, and requests.</p>
           </div>
-        </div>
-        
-        {/* Logout Button */}
-        <div className="absolute top-4 right-4">
           <button
             onClick={logout}
-            className="bg-white bg-opacity-20 backdrop-blur hover:bg-opacity-30 text-white px-4 py-2 rounded-lg font-medium transition-all duration-200 flex items-center gap-2 border border-white border-opacity-30"
+            className="inline-flex items-center gap-2 self-start rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-sm transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 md:self-auto"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -358,12 +352,34 @@ export default function Admin(){
         </div>
       </section>
       
-      <main className="w-full px-4 sm:px-6 lg:px-8 py-8 flex-grow">
+      <main className="mx-auto w-full max-w-7xl flex-grow px-4 py-8 sm:px-6 lg:px-8">
+        <section className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Dashboard overview">
+          {[
+            { label: 'Schools', value: schools.length, description: 'Active school profiles', icon: 'M3 21h18M5 21V7l8-4v18M19 21V11l-6-4' },
+            { label: 'Products', value: products.length, description: 'Uniform items in your catalog', icon: 'M4 7l8-4 8 4-8 4-8-4zm0 0v10l8 4 8-4V7m-8 4v10' },
+            { label: 'Pending requests', value: schoolRequests.filter(request => request.status === 'pending').length, description: 'School requests to review', icon: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01' }
+          ].map((stat) => (
+            <div key={stat.label} className="rounded-2xl border border-gray-200 bg-white p-5 shadow-soft sm:p-6">
+              <div className="flex items-start justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">{stat.label}</p>
+                  <p className="mt-2 text-3xl font-bold tracking-tight text-gray-900">{stat.value}</p>
+                  <p className="mt-1 text-xs text-gray-500">{stat.description}</p>
+                </div>
+                <div className="rounded-xl bg-primary-50 p-3 text-primary-700">
+                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d={stat.icon} />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          ))}
+        </section>
 
         {/* Enhanced Tab Navigation */}
-        <div className="bg-white rounded-lg shadow-sm border mb-8">
-          <div className="border-b border-gray-200">
-            <nav className="flex space-x-8 px-6" aria-label="Tabs">
+        <div className="mb-8 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-soft">
+          <div className="overflow-x-auto border-b border-gray-200">
+            <nav className="flex min-w-max gap-2 px-4 sm:px-6" aria-label="Dashboard sections">
               <button
                 onClick={() => setActiveTab('schools')}
                 className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors duration-200 ${
@@ -430,8 +446,8 @@ export default function Admin(){
             )}
 
             {/* Enhanced Schools List */}
-            <div className="bg-white rounded-lg shadow-sm border overflow-hidden">
-              <div className="p-6 border-b bg-gradient-to-r from-gray-50 to-gray-100">
+            <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-soft">
+              <div className="border-b border-gray-200 bg-gray-50/80 p-6">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                   <div>
                     <h3 className="text-xl font-bold text-gray-900">Schools Management</h3>
@@ -480,7 +496,7 @@ export default function Admin(){
                 <div className="overflow-x-auto rounded-lg border border-gray-200">
                   <table className="w-full border-collapse">
                     <thead>
-                      <tr className="bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200">
+                      <tr className="border-b border-gray-200 bg-gray-50">
                         <th className="text-left p-4 font-semibold text-sm text-gray-900">School Name</th>
                         <th className="text-left p-4 font-semibold text-sm text-gray-900">Address</th>
                         <th className="text-left p-4 font-semibold text-sm text-gray-900">Classes</th>
@@ -724,12 +740,17 @@ export default function Admin(){
                           <label className="block text-sm font-medium mb-2">Logo</label>
                           <input 
                             type="file" 
-                            accept="image/*" 
+                            accept="image/png,image/jpeg,image/gif,image/webp"
                             onChange={async e=>{
                               const file = e.target.files?.[0]
                               if(!file) return
-                              const url = await uploadImageFile(file)
-                              setSchoolForm(sf=>({...sf, logo: url}))
+                              try {
+                                const url = await uploadImageFile(file)
+                                setSchoolForm(sf=>({...sf, logo: url}))
+                              } catch (error) {
+                                console.error('School logo upload failed:', error)
+                                alert(error.message || 'School logo upload failed')
+                              }
                             }} 
                             className="w-full border p-2 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                           />
@@ -774,8 +795,8 @@ export default function Admin(){
             )}
 
             {/* Enhanced Products List */}
-            <div className="bg-white rounded-lg shadow-sm border overflow-hidden">
-              <div className="p-6 border-b bg-gradient-to-r from-gray-50 to-gray-100">
+            <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-soft">
+              <div className="border-b border-gray-200 bg-gray-50/80 p-6">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                   <div>
                     <h3 className="text-xl font-bold text-gray-900">Products Management</h3>
@@ -824,7 +845,7 @@ export default function Admin(){
                 <div className="overflow-x-auto rounded-lg border border-gray-200">
                   <table className="w-full border-collapse">
                     <thead>
-                      <tr className="bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200">
+                      <tr className="border-b border-gray-200 bg-gray-50">
                         <th className="text-left p-4 font-semibold text-sm text-gray-900">Image</th>
                         <th className="text-left p-4 font-semibold text-sm text-gray-900">Product Name</th>
                         <th className="text-left p-4 font-semibold text-sm text-gray-900">School</th>
@@ -1129,12 +1150,17 @@ export default function Admin(){
                           <label className="block text-sm font-medium mb-2">Image</label>
                           <input 
                             type="file" 
-                            accept="image/*" 
+                            accept="image/png,image/jpeg,image/gif,image/webp"
                             onChange={async e=>{
                               const file = e.target.files?.[0]
                               if(!file) return
-                              const url = await uploadImageFile(file)
-                              setProductForm(pf=>({...pf, image: url}))
+                              try {
+                                const url = await uploadImageFile(file)
+                                setProductForm(pf=>({...pf, image: url}))
+                              } catch (error) {
+                                console.error('Product image upload failed:', error)
+                                alert(error.message || 'Product image upload failed')
+                              }
                             }} 
                             className="w-full border p-2 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                           />
@@ -1187,8 +1213,8 @@ export default function Admin(){
               </div>
             )}
 
-            <div className="bg-white rounded-lg shadow-sm border overflow-hidden">
-              <div className="p-6 border-b bg-gradient-to-r from-gray-50 to-gray-100">
+            <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-soft">
+              <div className="border-b border-gray-200 bg-gray-50/80 p-6">
                 <div>
                   <h3 className="text-xl font-bold text-gray-900">School Requests</h3>
                   <p className="text-sm text-gray-600 mt-1">

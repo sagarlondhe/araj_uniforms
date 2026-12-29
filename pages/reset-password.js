@@ -1,8 +1,12 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/router'
 import Head from 'next/head'
+import Header from '../components/Header'
+import Footer from '../components/Footer'
+import { useTranslation } from 'react-i18next'
 
 export default function ResetPassword() {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState({
     password: '',
     confirmPassword: ''
@@ -16,7 +20,7 @@ export default function ResetPassword() {
   useEffect(() => {
     if (router.isReady && !router.query.token) {
       setTokenValid(false)
-      setError('Invalid reset link')
+      setError(t('resetPassword.invalidLinkTitle'))
     }
   }, [router.isReady, router.query])
 
@@ -34,13 +38,13 @@ export default function ResetPassword() {
     setSuccess('')
 
     if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match')
+      setError(t('resetPassword.passwordMismatch'))
       setLoading(false)
       return
     }
 
     if (formData.password.length < 6) {
-      setError('Password must be at least 6 characters long')
+      setError(t('resetPassword.passwordTooShort'))
       setLoading(false)
       return
     }
@@ -60,16 +64,16 @@ export default function ResetPassword() {
       const data = await response.json()
 
       if (response.ok) {
-        setSuccess('Password reset successful! Redirecting to login...')
+        setSuccess(t('resetPassword.success'))
         
         setTimeout(() => {
           router.push('/login')
         }, 2000)
       } else {
-        setError(data.message || 'Failed to reset password')
+        setError(data.message || t('resetPassword.failed'))
       }
     } catch (err) {
-      setError('Network error. Please try again.')
+      setError(t('resetPassword.networkError'))
     } finally {
       setLoading(false)
     }
@@ -79,28 +83,25 @@ export default function ResetPassword() {
     return (
       <>
         <Head>
-          <title>Invalid Reset Link - Admin Dashboard</title>
+          <title>{`${t('resetPassword.invalidLinkTitle')} - ${t('common.appName')}`}</title>
         </Head>
-        <div className="min-h-screen flex items-center justify-center bg-gray-50">
-          <div className="max-w-md w-full text-center">
-            <div className="mx-auto h-12 w-12 flex items-center justify-center rounded-full bg-red-100">
-              <svg className="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
-              </svg>
-            </div>
-            <h2 className="mt-6 text-3xl font-extrabold text-gray-900">Invalid Reset Link</h2>
-            <p className="mt-2 text-sm text-gray-600">
-              This password reset link is invalid or has expired.
-            </p>
-            <div className="mt-6">
-              <a
-                href="/forgot-password"
-                className="w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
-              >
-                Request a new reset link
+        <div className="flex min-h-screen flex-col bg-gray-50">
+          <Header />
+          <main className="flex flex-1 items-center px-4 py-12">
+            <div className="mx-auto w-full max-w-lg rounded-3xl border border-gray-200 bg-white p-8 text-center shadow-medium sm:p-10">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-600">
+                <svg className="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 9v3m0 4h.01M10.3 3.9L2.7 17a2 2 0 001.7 3h15.2a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" />
+                </svg>
+              </div>
+              <h1 className="mt-5 text-2xl font-bold text-gray-900">{t('resetPassword.invalidLinkTitle')}</h1>
+              <p className="mt-2 text-sm leading-6 text-gray-600">{t('resetPassword.invalidLinkDescription')}</p>
+              <a href="/forgot-password" className="mt-7 inline-flex w-full items-center justify-center rounded-xl bg-primary-700 px-5 py-3 font-semibold text-white transition hover:bg-primary-800">
+                {t('resetPassword.requestNewLink')}
               </a>
             </div>
-          </div>
+          </main>
+          <Footer />
         </div>
       </>
     )
@@ -109,103 +110,72 @@ export default function ResetPassword() {
   return (
     <>
       <Head>
-        <title>Reset Password - Admin Dashboard</title>
-        <meta name="description" content="Reset your password" />
+        <title>{`${t('resetPassword.pageTitle')} - ${t('common.appName')}`}</title>
+        <meta name="description" content={t('resetPassword.description')} />
       </Head>
 
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-md w-full space-y-8">
-          <div>
-            <div className="mx-auto h-12 w-12 flex items-center justify-center rounded-full bg-blue-100">
-              <svg className="h-6 w-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-              </svg>
+      <div className="flex min-h-screen flex-col bg-gray-50">
+        <Header />
+        <main className="flex flex-1 flex-col">
+          <section className="brand-hero px-4 py-12 sm:py-16">
+            <div className="mx-auto max-w-3xl text-center">
+              <h1 className="text-3xl font-bold sm:text-4xl">{t('resetPassword.pageTitle')}</h1>
+              <p className="mt-3 text-blue-100">{t('resetPassword.description')}</p>
             </div>
-            <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-              Reset your password
-            </h2>
-            <p className="mt-2 text-center text-sm text-gray-600">
-              Enter your new password below
-            </p>
-          </div>
-          
-          <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-            {error && (
-              <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md text-sm">
-                {error}
-              </div>
-            )}
-            
-            {success && (
-              <div className="bg-green-50 border border-green-200 text-green-600 px-4 py-3 rounded-md text-sm">
-                {success}
-              </div>
-            )}
+          </section>
+          <div className="mx-auto w-full max-w-lg flex-1 px-4 pb-14">
+            <form className="-mt-5 space-y-5 rounded-3xl border border-gray-200 bg-white p-6 shadow-medium sm:p-8" onSubmit={handleSubmit}>
+              {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
+              {success && <div role="status" className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">{success}</div>}
 
-            <div className="space-y-4">
               <div>
-                <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-                  New Password
-                </label>
+                <label htmlFor="password" className="mb-2 block text-sm font-semibold text-gray-700">{t('resetPassword.newPassword')}</label>
                 <input
                   id="password"
                   name="password"
                   type="password"
+                  autoComplete="new-password"
                   required
+                  minLength={6}
                   value={formData.password}
                   onChange={handleChange}
-                  className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
-                  placeholder="Enter new password"
+                  className="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
+                  placeholder={t('resetPassword.newPasswordPlaceholder')}
                 />
               </div>
-              
+
               <div>
-                <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">
-                  Confirm New Password
-                </label>
+                <label htmlFor="confirmPassword" className="mb-2 block text-sm font-semibold text-gray-700">{t('resetPassword.confirmPassword')}</label>
                 <input
                   id="confirmPassword"
                   name="confirmPassword"
                   type="password"
+                  autoComplete="new-password"
                   required
+                  minLength={6}
                   value={formData.confirmPassword}
                   onChange={handleChange}
-                  className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
-                  placeholder="Confirm new password"
+                  className="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
+                  placeholder={t('resetPassword.confirmPasswordPlaceholder')}
                 />
               </div>
-            </div>
 
-            <div>
               <button
                 type="submit"
                 disabled={loading}
-                className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex w-full items-center justify-center rounded-xl bg-primary-700 px-4 py-3 font-semibold text-white shadow-soft transition hover:bg-primary-800 hover:shadow-medium disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {loading ? (
-                  <>
-                    <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    Resetting...
-                  </>
-                ) : (
-                  'Reset Password'
-                )}
+                {loading ? t('resetPassword.submitting') : t('resetPassword.submit')}
               </button>
-            </div>
-
-            <div className="text-center">
-              <a
-                href="/login"
-                className="font-medium text-blue-600 hover:text-blue-500"
-              >
-                Back to sign in
-              </a>
-            </div>
-          </form>
-        </div>
+              <div className="border-t border-gray-100 pt-4 text-center">
+                <a href="/login" className="text-sm font-semibold text-primary-700 hover:text-primary-900">
+                  {t('resetPassword.backToSignIn')}
+                </a>
+              </div>
+            </form>
+          </div>
+        </main>
+        <Footer />
       </div>
     </>
   )

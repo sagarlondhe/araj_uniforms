@@ -20,8 +20,8 @@ npm run dev
 
 Notes
 - This is a minimal starter: API routes return sample data from memory under `pages/api`.
-- Set `NEXT_PUBLIC_ADMIN_PW` in your environment for the admin stub login.
-- Extend API to use MongoDB Atlas and add secure admin auth for production.
+- Keep secrets in server-side environment variables; never use a `NEXT_PUBLIC_` prefix for credentials.
+- Provision administrator roles only through a trusted, server-side process.
 
 MongoDB integration (dev)
 
@@ -50,8 +50,9 @@ Cloudinary
 
 Admin authentication
 
-- Set an admin password via `ADMIN_PW` (or `NEXT_PUBLIC_ADMIN_PW` for dev). The admin login endpoint `/api/admin/login` issues a JWT when the correct password is provided.
-- Optionally set `ADMIN_JWT_SECRET` to control the JWT signing secret. If not set, `NEXT_PUBLIC_ADMIN_PW` is used as a fallback in dev.
+- Set `ADMIN_PW` only if using the `/api/admin/login` password flow.
+- Set `JWT_SECRET` and `JWT_REFRESH_SECRET` to different random values of at least 32 characters. `ADMIN_JWT_SECRET` is accepted as a legacy alias for `JWT_SECRET`.
+- Public registration always creates a regular user. Provision administrator roles through a trusted, server-side process; administrative APIs verify the active database role.
 
 The admin UI uses `/api/admin/upload` to upload images to Cloudinary. The upload endpoint accepts a data-URL or remote image URL.
 
@@ -79,7 +80,8 @@ WhatsApp Integration
 4. Add environment variables in Vercel project settings:
    - `MONGODB_URI` - Your MongoDB Atlas connection string
    - `ADMIN_PW` - Your admin password
-   - `ADMIN_JWT_SECRET` - Your JWT secret (use a strong random string)
+   - `JWT_SECRET` - JWT signing secret (at least 32 random characters)
+   - `JWT_REFRESH_SECRET` - Separate refresh-token signing secret (at least 32 random characters)
    - `CLOUDINARY_CLOUD_NAME` - Your Cloudinary cloud name
    - `CLOUDINARY_API_KEY` - Your Cloudinary API key
    - `CLOUDINARY_API_SECRET` - Your Cloudinary API secret
@@ -95,6 +97,7 @@ See `.env.example` for all required environment variables.
 
 ### Security Notes
 - Never commit `.env.local` to version control
+- Rotate any credentials that have ever been committed or exposed
 - Use strong, unique passwords for production
 - The seed endpoint is protected with admin authentication
 - Consider adding rate limiting for API routes in production

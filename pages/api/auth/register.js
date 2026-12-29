@@ -10,7 +10,7 @@ export default async function handler(req, res) {
   try {
     await dbConnect()
 
-    const { name, email, password, role = 'user' } = req.body
+    const { name, email, password } = req.body
 
     // Validate input
     if (!name || !email || !password) {
@@ -32,7 +32,7 @@ export default async function handler(req, res) {
       name,
       email,
       password,
-      role
+      role: 'user'
     })
 
     await user.save()

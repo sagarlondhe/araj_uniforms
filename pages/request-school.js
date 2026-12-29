@@ -3,6 +3,7 @@ import Head from 'next/head'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import useToast from '../store/toastStore'
+import { useTranslation } from 'react-i18next'
 
 async function fetchJSON(url, opts = {}){
   const res = await fetch(url, opts)
@@ -10,6 +11,7 @@ async function fetchJSON(url, opts = {}){
 }
 
 export default function RequestSchool() {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState({
     schoolName: '',
     address: '',
@@ -29,13 +31,20 @@ export default function RequestSchool() {
     const reader = new FileReader()
     return await new Promise((res, rej) => {
       reader.onload = async () => {
-        const dataUrl = reader.result
-        const out = await fetchJSON('/api/upload', { 
-          method: 'POST', 
-          headers: { 'Content-Type': 'application/json' }, 
-          body: JSON.stringify({ image: dataUrl }) 
-        })
-        res(out.url)
+        try {
+          const dataUrl = reader.result
+          const out = await fetchJSON('/api/upload', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ image: dataUrl })
+          })
+          if (!out.url) {
+            throw new Error(out.error || 'Image upload failed')
+          }
+          res(out.url)
+        } catch (error) {
+          rej(error)
+        }
       }
       reader.onerror = rej
       reader.readAsDataURL(file)
@@ -70,10 +79,10 @@ export default function RequestSchool() {
         })
       } else {
         const error = await response.json()
-        showToast(error.error || 'Failed to submit request', 'error')
+        showToast(error.error || t('requestSchool.submitFailed'), 'error')
       }
     } catch (error) {
-      showToast('Failed to submit request. Please try again.', 'error')
+      showToast(t('requestSchool.submitError'), 'error')
     } finally {
       setIsSubmitting(false)
     }
@@ -82,23 +91,23 @@ export default function RequestSchool() {
   return (
     <>
       <Head>
-        <title>Request Your School - Araj Uniforms</title>
-        <meta name="description" content="Request your school to be added to our uniform catalog" />
+        <title>{`${t('requestSchool.hero.title')} ${t('requestSchool.hero.subtitle')} | ${t('common.appName')}`}</title>
+        <meta name="description" content={t('requestSchool.hero.description')} />
       </Head>
 
       <div className="min-h-screen bg-gray-50 flex flex-col">
         <Header />
 
         {/* Hero Section */}
-        <section className="relative bg-gradient-to-r from-blue-600 to-indigo-700 text-white py-16">
+        <section className="brand-hero py-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center">
               <h1 className="text-4xl md:text-5xl font-bold mb-4">
-                Request Your
-                <span className="block text-yellow-300">School</span>
+                {t('requestSchool.hero.title')}
+                <span className="hero-highlight block">{t('requestSchool.hero.subtitle')}</span>
               </h1>
               <p className="text-xl text-blue-100 max-w-2xl mx-auto">
-                Don't see your school? Submit a request and we'll add it to our catalog
+                {t('requestSchool.hero.description')}
               </p>
             </div>
           </div>
@@ -113,29 +122,29 @@ export default function RequestSchool() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
                 </div>
-                <h2 className="text-3xl font-bold text-gray-900 mb-4">Request Submitted Successfully!</h2>
+                <h2 className="text-3xl font-bold text-gray-900 mb-4">{t('requestSchool.successTitle')}</h2>
                 <p className="text-lg text-gray-600 mb-6">
-                  Thank you for your interest. Our team will contact you within 24-48 hours to confirm the details.
+                  {t('requestSchool.successDescription')}
                 </p>
                 <button
                   onClick={() => setShowSuccess(false)}
                   className="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
                 >
-                  Submit Another Request
+                  {t('requestSchool.submitAnother')}
                 </button>
               </div>
             ) : (
-              <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-8">
+              <div className="rounded-3xl border border-gray-200 bg-white p-6 shadow-medium sm:p-8">
                 <div className="mb-8">
-                  <h2 className="text-2xl font-bold text-gray-900 mb-2">School Information</h2>
-                  <p className="text-gray-600">Please provide your school details below</p>
+                  <h2 className="text-2xl font-bold text-gray-900 mb-2">{t('requestSchool.schoolInfo.title')}</h2>
+                  <p className="text-gray-600">{t('requestSchool.schoolInfo.description')}</p>
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-6">
                 {/* School Name */}
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    School Name *
+                    {t('requestSchool.schoolName')}
                   </label>
                   <input
                     type="text"
@@ -147,7 +156,7 @@ export default function RequestSchool() {
                     }}
                     required
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    placeholder="Enter school name"
+                    placeholder={t('requestSchool.schoolNamePlaceholder')}
                     pattern="[a-zA-Z0-9\s]{3,}"
                   />
                 </div>
@@ -155,7 +164,7 @@ export default function RequestSchool() {
                 {/* Address */}
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    School Address *
+                    {t('requestSchool.schoolAddress')}
                   </label>
                   <textarea
                     name="address"
@@ -164,14 +173,14 @@ export default function RequestSchool() {
                     required
                     rows={3}
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
-                    placeholder="Enter complete school address"
+                    placeholder={t('requestSchool.schoolAddressPlaceholder')}
                   />
                 </div>
 
                 {/* Classes */}
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Classes (comma-separated) *
+                    {t('requestSchool.classes')}
                   </label>
                   <input
                     type="text"
@@ -183,30 +192,30 @@ export default function RequestSchool() {
                     }}
                     required
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    placeholder="e.g., 1, 2, 3, 4, 5, 6, 7, 8, 9, 10"
+                    placeholder={t('requestSchool.classesPlaceholder')}
                     pattern="[0-9,\s]+"
                   />
-                  <p className="mt-1 text-sm text-gray-500">Enter class numbers separated by commas</p>
+                  <p className="mt-1 text-sm text-gray-500">{t('requestSchool.classesHelp')}</p>
                 </div>
 
                 {/* Logo Upload */}
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    School Logo (optional)
+                    {t('requestSchool.schoolLogo')}
                   </label>
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/png,image/jpeg,image/gif,image/webp"
                     onChange={async (e) => {
                       const file = e.target.files?.[0]
                       if (!file) return
                       setIsUploading(true)
                       try {
                         const url = await uploadImageFile(file)
-                        setFormData({ ...formData, logo: url })
-                        showToast('Logo uploaded successfully', 'success')
+                        setFormData(current => ({ ...current, logo: url }))
+                        showToast(t('requestSchool.logoSuccess'), 'success')
                       } catch (error) {
-                        showToast('Failed to upload logo', 'error')
+                        showToast(t('requestSchool.logoFailed'), 'error')
                       } finally {
                         setIsUploading(false)
                       }
@@ -215,30 +224,30 @@ export default function RequestSchool() {
                     disabled={isUploading}
                   />
                   {isUploading && (
-                    <p className="mt-2 text-sm text-blue-600">Uploading logo...</p>
+                    <p className="mt-2 text-sm text-blue-600">{t('requestSchool.uploadingLogo')}</p>
                   )}
                   {formData.logo && (
                     <div className="mt-3">
-                      <img src={formData.logo} alt="School Logo Preview" className="w-24 h-24 object-cover rounded-lg border border-gray-200" />
+                      <img src={formData.logo} alt={t('requestSchool.logoAlt')} className="w-24 h-24 object-cover rounded-lg border border-gray-200" />
                       <button
                         type="button"
                         onClick={() => setFormData({ ...formData, logo: '' })}
                         className="mt-2 text-sm text-red-600 hover:text-red-700"
                       >
-                        Remove Logo
+                        {t('requestSchool.removeLogo')}
                       </button>
                     </div>
                   )}
                 </div>
 
                 <div className="border-t border-gray-200 pt-6">
-                  <h3 className="text-xl font-bold text-gray-900 mb-4">Contact Information</h3>
+                  <h3 className="text-xl font-bold text-gray-900 mb-4">{t('requestSchool.contactInfo.title')}</h3>
                 </div>
 
                 {/* Contact Name */}
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Contact Person Name *
+                    {t('requestSchool.contactName')}
                   </label>
                   <input
                     type="text"
@@ -250,7 +259,7 @@ export default function RequestSchool() {
                     }}
                     required
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    placeholder="Your name"
+                    placeholder={t('requestSchool.contactNamePlaceholder')}
                     pattern="[a-zA-Z\s]{3,}"
                   />
                 </div>
@@ -258,7 +267,7 @@ export default function RequestSchool() {
                 {/* Contact Phone */}
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Contact Phone Number *
+                    {t('requestSchool.contactPhone')}
                   </label>
                   <input
                     type="tel"
@@ -270,7 +279,7 @@ export default function RequestSchool() {
                     }}
                     required
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    placeholder="Your 10-digit mobile number"
+                    placeholder={t('requestSchool.contactPhonePlaceholder')}
                     maxLength={10}
                     pattern="[6-9][0-9]{9}"
                     inputMode="numeric"
@@ -280,7 +289,7 @@ export default function RequestSchool() {
                 {/* Contact Email */}
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Contact Email (optional)
+                    {t('requestSchool.contactEmail')}
                   </label>
                   <input
                     type="email"
@@ -291,7 +300,7 @@ export default function RequestSchool() {
                       e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9@._-]/g, '')
                     }}
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    placeholder="your.email@example.com"
+                    placeholder={t('requestSchool.contactEmailPlaceholder')}
                     pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
                   />
                 </div>
@@ -310,10 +319,10 @@ export default function RequestSchool() {
                     {isSubmitting ? (
                       <>
                         <div className="inline-block w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-3"></div>
-                        Submitting...
+                        {t('requestSchool.submitting')}
                       </>
                     ) : (
-                      'Submit School Request'
+                      t('requestSchool.submit')
                     )}
                   </button>
                 </div>
@@ -326,9 +335,9 @@ export default function RequestSchool() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                   <div>
-                    <h4 className="font-semibold text-blue-900 mb-1">What happens next?</h4>
+                    <h4 className="font-semibold text-blue-900 mb-1">{t('requestSchool.infoBox.title')}</h4>
                     <p className="text-sm text-blue-800">
-                      Our team will review your request and contact you at the provided phone number to confirm the details before adding your school to our catalog.
+                      {t('requestSchool.infoBox.description')}
                     </p>
                   </div>
                 </div>
@@ -345,7 +354,7 @@ export default function RequestSchool() {
                 <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                 </svg>
-                Back to Schools
+                {t('requestSchool.backToSchools')}
               </a>
             </div>
           </div>

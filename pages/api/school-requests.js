@@ -1,9 +1,22 @@
 import dbConnect from '../../lib/dbConnect'
 import SchoolRequest from '../../models/SchoolRequest'
+import { requireAdmin } from '../../lib/auth'
 import { buildSchoolRequestWhatsappLink } from '../../utils/whatsapp'
 
 export default async function handler(req, res) {
   await dbConnect()
+
+  if (req.method === 'GET' || req.method === 'PATCH' || req.method === 'DELETE') {
+    try {
+      await requireAdmin(req)
+    } catch (error) {
+      if (!error.statusCode) console.error('School request authorization error:', error)
+      const status = error.statusCode || 500
+      return res.status(status).json({
+        error: status === 403 ? 'Forbidden' : status === 401 ? 'Unauthorized' : 'Internal server error'
+      })
+    }
+  }
 
   if (req.method === 'GET') {
     try {

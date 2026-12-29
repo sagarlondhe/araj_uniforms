@@ -3,8 +3,10 @@ import Head from 'next/head'
 import Link from 'next/link'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
+import { useTranslation } from 'react-i18next'
 
 export default function ForgotPassword() {
+  const { t } = useTranslation()
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -31,10 +33,10 @@ export default function ForgotPassword() {
         setSuccess(data.message)
         setEmail('')
       } else {
-        setError(data.message || 'Failed to send reset email')
+        setError(data.message || t('forgotPassword.failedToSend'))
       }
     } catch (err) {
-      setError('Network error. Please try again.')
+      setError(t('forgotPassword.networkError'))
     } finally {
       setLoading(false)
     }
@@ -43,24 +45,24 @@ export default function ForgotPassword() {
   return (
     <>
       <Head>
-        <title>Forgot Password - Admin Dashboard</title>
-        <meta name="description" content="Reset your password" />
+        <title>{`${t('forgotPassword.title')} ${t('forgotPassword.subtitle')} | ${t('common.appName')}`}</title>
+        <meta name="description" content={t('forgotPassword.description')} />
       </Head>
 
       <div className="min-h-screen bg-gray-50 flex flex-col">
         <Header />
         
         {/* Hero Section */}
-        <section className="relative bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-800 text-white overflow-hidden">
+        <section className="brand-hero">
           <div className="absolute inset-0 bg-black opacity-10"></div>
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
             <div className="text-center">
               <h1 className="text-4xl md:text-5xl font-bold mb-4">
-                Reset
-                <span className="block text-yellow-300">Password</span>
+                {t('forgotPassword.title')}
+                <span className="hero-highlight block">{t('forgotPassword.subtitle')}</span>
               </h1>
               <p className="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
-                Enter your email address and we'll send you instructions to reset your password
+                {t('forgotPassword.description')}
               </p>
             </div>
           </div>
@@ -69,9 +71,9 @@ export default function ForgotPassword() {
         {/* Form Section */}
         <section className="py-20 bg-gray-50 flex-grow">
           <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+            <div className="overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-medium">
               {/* Form Header */}
-              <div className="bg-gradient-to-r from-blue-600 to-indigo-700 px-8 py-6">
+              <div className="bg-[#1d376f] px-8 py-6">
                 <div className="text-center">
                   <div className="mx-auto h-16 w-16 flex items-center justify-center rounded-full bg-white bg-opacity-20 backdrop-blur mb-4">
                     <svg className="h-8 w-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -79,10 +81,10 @@ export default function ForgotPassword() {
                     </svg>
                   </div>
                   <h2 className="text-2xl font-bold text-white">
-                    Forgot Your Password?
+                    {t('forgotPassword.forgotPassword')}
                   </h2>
                   <p className="text-blue-100 mt-2">
-                    No worries, we'll help you reset it
+                    {t('forgotPassword.noWorries')}
                   </p>
                 </div>
               </div>
@@ -127,7 +129,7 @@ export default function ForgotPassword() {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         className="appearance-none relative block w-full pl-10 pr-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm transition-colors"
-                        placeholder="Enter your email address"
+                        placeholder={t('forgotPassword.emailPlaceholder')}
                       />
                     </div>
                   </div>
@@ -138,8 +140,8 @@ export default function ForgotPassword() {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                       <div className="text-sm text-blue-700">
-                        <p className="font-medium mb-1">What happens next?</p>
-                        <p>We'll send you an email with instructions to reset your password. Check your inbox and spam folder.</p>
+                        <p className="font-medium mb-1">{t('forgotPassword.whatHappensNext')}</p>
+                        <p>{t('forgotPassword.sendInstructions')}</p>
                       </div>
                     </div>
                   </div>
@@ -148,7 +150,7 @@ export default function ForgotPassword() {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-semibold rounded-lg text-white bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 transform hover:scale-[1.02] shadow-lg"
+                      className="group relative flex w-full justify-center rounded-xl border border-transparent bg-primary-700 px-4 py-3 text-sm font-semibold text-white shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary-800 hover:shadow-medium focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {loading ? (
                         <>
@@ -156,14 +158,14 @@ export default function ForgotPassword() {
                             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                           </svg>
-                          Sending...
+                          {t('forgotPassword.sending')}
                         </>
                       ) : (
                         <>
                           <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                           </svg>
-                          Send Reset Link
+                          {t('forgotPassword.sendResetLink')}
                         </>
                       )}
                     </button>
@@ -174,16 +176,16 @@ export default function ForgotPassword() {
                 <div className="mt-8 text-center space-y-3">
                   <div className="pt-4 border-t border-gray-200">
                     <p className="text-sm text-gray-600 mb-3">
-                      Remember your password?{' '}
+                      {t('forgotPassword.rememberPassword')}{' '}
                       <Link href="/login" className="font-medium text-blue-600 hover:text-blue-500 transition-colors">
-                        Back to sign in
+                        {t('forgotPassword.backToSignIn')}
                       </Link>
                     </p>
                     <Link href="/" className="inline-flex items-center text-sm text-gray-600 hover:text-blue-600 transition-colors">
                       <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                       </svg>
-                      Back to Home
+                      {t('forgotPassword.backToHome')}
                     </Link>
                   </div>
                 </div>

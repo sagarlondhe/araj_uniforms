@@ -4,10 +4,11 @@ import Link from 'next/link'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import ProductCard from '../components/ProductCard'
-
 import useCart from '../store/cartStore'
+import { useTranslation } from 'react-i18next'
 
 export default function Products() {
+  const { t } = useTranslation()
   const [products, setProducts] = useState([])
   const [schoolsData, setSchoolsData] = useState([])
   const [loading, setLoading] = useState(true)
@@ -53,7 +54,7 @@ export default function Products() {
 
   const onAdd = (item) => {
     if (selectedSchool === 'all') {
-      alert('Please select a specific school first before adding products to cart.')
+      alert(t('products.selectSchoolFirst'))
       return false
     }
     
@@ -75,8 +76,9 @@ export default function Products() {
     const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          product.description?.toLowerCase().includes(searchTerm.toLowerCase())
     const matchesSchool = selectedSchool === 'all' || product.schoolId === selectedSchool
+    const matchesClass = selectedClass === 'all' || Number(product.class) === Number(selectedClass)
     const matchesGender = selectedGender === 'all' || product.gender === selectedGender
-    return matchesSearch && matchesSchool && matchesGender
+    return matchesSearch && matchesSchool && matchesClass && matchesGender
   }).sort((a, b) => {
     if (sortBy === 'name') return a.name.localeCompare(b.name)
     if (sortBy === 'price-low') return a.price - b.price
@@ -103,39 +105,39 @@ export default function Products() {
   return (
     <>
       <Head>
-        <title>Products - Araj Uniforms</title>
-        <meta name="description" content="Browse our collection of quality school uniforms" />
+        <title>{`${t('products.hero.title')} ${t('products.hero.subtitle')} | ${t('common.appName')}`}</title>
+        <meta name="description" content={t('products.hero.description')} />
       </Head>
 
       <div className="min-h-screen bg-gray-50 flex flex-col">
         <Header />
         
         {/* Hero Section */}
-        <section className="relative bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 text-white overflow-hidden">
+        <section className="brand-hero">
           <div className="absolute inset-0 bg-black opacity-10"></div>
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
             <div className="text-center">
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
-                School
-                <span className="block text-yellow-300">Uniforms</span>
+                {t('products.hero.title')}
+                <span className="hero-highlight block">{t('products.hero.subtitle')}</span>
               </h1>
               <p className="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
-                High-quality uniforms designed for comfort, durability, and style
+                {t('products.hero.description')}
               </p>
               
               {/* Quick Stats */}
               <div className="flex items-center justify-center space-x-12 text-lg">
                 <div className="text-center">
                   <div className="text-3xl font-bold text-yellow-300">{products.length}+</div>
-                  <div className="text-blue-100">Products</div>
+                  <div className="text-blue-100">{t('products.stats.products')}</div>
                 </div>
                 <div className="text-center">
                   <div className="text-3xl font-bold text-yellow-300">{schoolsData.length}+</div>
-                  <div className="text-blue-100">Schools</div>
+                  <div className="text-blue-100">{t('products.stats.schools')}</div>
                 </div>
                 <div className="text-center">
                   <div className="text-3xl font-bold text-yellow-300">100%</div>
-                  <div className="text-blue-100">Quality</div>
+                  <div className="text-blue-100">{t('products.stats.quality')}</div>
                 </div>
               </div>
             </div>
@@ -146,20 +148,20 @@ export default function Products() {
         <section className="py-8 bg-white shadow-sm">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold text-gray-900">Browse Products</h2>
+              <h2 className="text-2xl font-bold text-gray-900">{t('products.browseProducts')}</h2>
               <div className="text-sm text-gray-600">
-                Showing {filteredProducts.length} of {products.length} products
+                {t('products.showing', { current: filteredProducts.length, total: products.length })}
               </div>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
               {/* Search */}
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Search</label>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">{t('products.search')}</label>
                 <div className="relative">
                   <input
                     type="text"
-                    placeholder="Search products..."
+                    placeholder={t('products.searchPlaceholder')}
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
@@ -179,7 +181,7 @@ export default function Products() {
 
               {/* School Filter */}
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">School</label>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">{t('products.school')}</label>
                 <select
                   value={selectedSchool}
                   onChange={(e) => {
@@ -190,7 +192,7 @@ export default function Products() {
                 >
                   {schools.map(school => (
                     <option key={school} value={school}>
-                      {school === 'all' ? 'All Schools' : schoolNameMap[school] || school}
+                      {school === 'all' ? t('products.allSchools') : schoolNameMap[school] || school}
                     </option>
                   ))}
                 </select>
@@ -198,14 +200,14 @@ export default function Products() {
 
               {/* Class Filter */}
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Class</label>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">{t('products.class')}</label>
                 <select
                   value={selectedClass}
                   onChange={(e) => setSelectedClass(e.target.value)}
                   disabled={selectedSchool === 'all'}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
                 >
-                  <option value="all">All Classes</option>
+                  <option value="all">{t('products.allClasses')}</option>
                   {selectedSchool !== 'all' && schoolsData.find(s => s._id === selectedSchool)?.classes?.map(cls => (
                     <option key={cls} value={cls}>{cls}</option>
                   ))}
@@ -214,7 +216,7 @@ export default function Products() {
 
               {/* Gender Filter */}
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Gender</label>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">{t('products.gender')}</label>
                 <select
                   value={selectedGender}
                   onChange={(e) => setSelectedGender(e.target.value)}
@@ -222,7 +224,7 @@ export default function Products() {
                 >
                   {genders.map(gender => (
                     <option key={gender} value={gender}>
-                      {gender === 'all' ? 'All Genders' : gender.charAt(0).toUpperCase() + gender.slice(1)}
+                      {gender === 'all' ? t('products.allGenders') : gender.charAt(0).toUpperCase() + gender.slice(1)}
                     </option>
                   ))}
                 </select>
@@ -230,15 +232,15 @@ export default function Products() {
 
               {/* Sort By */}
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Sort By</label>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">{t('products.sortBy')}</label>
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 >
-                  <option value="name">Name</option>
-                  <option value="price-low">Price: Low to High</option>
-                  <option value="price-high">Price: High to Low</option>
+                  <option value="name">{t('products.sortName')}</option>
+                  <option value="price-low">{t('products.sortPriceLow')}</option>
+                  <option value="price-high">{t('products.sortPriceHigh')}</option>
                 </select>
               </div>
             </div>
@@ -246,10 +248,10 @@ export default function Products() {
             {/* Active Filters */}
             {(searchTerm || selectedSchool !== 'all' || selectedClass !== 'all' || selectedGender !== 'all') && (
               <div className="mt-6 flex items-center flex-wrap gap-3">
-                <span className="text-sm font-medium text-gray-700">Active Filters:</span>
+                <span className="text-sm font-medium text-gray-700">{t('products.activeFilters')}:</span>
                 {searchTerm && (
                   <span className="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
-                    Search: {searchTerm}
+                    {t('products.searchLabel')}: {searchTerm}
                     <button
                       onClick={() => setSearchTerm('')}
                       className="ml-2 text-blue-600 hover:text-blue-800 font-bold"
@@ -260,7 +262,7 @@ export default function Products() {
                 )}
                 {selectedSchool !== 'all' && (
                   <span className="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
-                    School: {schoolNameMap[selectedSchool] || selectedSchool}
+                    {t('products.schoolLabel')}: {schoolNameMap[selectedSchool] || selectedSchool}
                     <button
                       onClick={() => {
                         setSelectedSchool('all')
@@ -274,7 +276,7 @@ export default function Products() {
                 )}
                 {selectedClass !== 'all' && (
                   <span className="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
-                    Class: {selectedClass}
+                    {t('products.classLabel')}: {selectedClass}
                     <button
                       onClick={() => setSelectedClass('all')}
                       className="ml-2 text-blue-600 hover:text-blue-800 font-bold"
@@ -285,7 +287,7 @@ export default function Products() {
                 )}
                 {selectedGender !== 'all' && (
                   <span className="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
-                    Gender: {selectedGender}
+                    {t('products.genderLabel')}: {selectedGender}
                     <button
                       onClick={() => setSelectedGender('all')}
                       className="ml-2 text-blue-600 hover:text-blue-800 font-bold"
@@ -303,7 +305,7 @@ export default function Products() {
                   }}
                   className="text-sm text-blue-600 hover:text-blue-800 font-medium"
                 >
-                  Clear All Filters
+                  {t('products.clearAllFilters')}
                 </button>
               </div>
             )}
@@ -317,7 +319,7 @@ export default function Products() {
               <div className="flex justify-center items-center py-32">
                 <div className="text-center">
                   <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mx-auto mb-4"></div>
-                  <p className="text-gray-600 text-lg">Loading products...</p>
+                  <p className="text-gray-600 text-lg">{t('products.loading')}</p>
                 </div>
               </div>
             ) : filteredProducts.length === 0 ? (
@@ -327,23 +329,24 @@ export default function Products() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m0 0l-8-4m16 0l-8 4m0 0v10a2 2 0 002 2H4a2 2 0 01-2-2V7m8 4v10m0 0v10a2 2 0 002 2h3m-6 0h6" />
                   </svg>
                 </div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-3">No Products Found</h3>
+                <h3 className="text-2xl font-bold text-gray-900 mb-3">{t('products.noProductsFound')}</h3>
                 <p className="text-gray-600 text-lg mb-8 max-w-md mx-auto">
-                  {searchTerm || selectedSchool !== 'all' || selectedGender !== 'all'
-                    ? 'Try adjusting your search or filters to find more products'
-                    : 'No products are available at the moment. Please check back soon.'
+                  {searchTerm || selectedSchool !== 'all' || selectedClass !== 'all' || selectedGender !== 'all'
+                    ? t('products.tryAdjustingFilters')
+                    : t('products.noProductsAvailable')
                   }
                 </p>
-                {(searchTerm || selectedSchool !== 'all' || selectedGender !== 'all') && (
+                {(searchTerm || selectedSchool !== 'all' || selectedClass !== 'all' || selectedGender !== 'all') && (
                   <button
                     onClick={() => {
                       setSearchTerm('')
                       setSelectedSchool('all')
+                      setSelectedClass('all')
                       setSelectedGender('all')
                     }}
                     className="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium text-lg"
                   >
-                    Clear All Filters
+                    {t('products.clearAllFilters')}
                   </button>
                 )}
               </div>
@@ -351,10 +354,10 @@ export default function Products() {
               <>
                 <div className="mb-8 flex items-center justify-between">
                   <h2 className="text-2xl font-bold text-gray-900">
-                    {filteredProducts.length} Product{filteredProducts.length !== 1 ? 's' : ''} Found
+                    {filteredProducts.length} {t('products.product', { count: filteredProducts.length })} {t('products.found')}
                   </h2>
                   <div className="text-sm text-gray-600">
-                    {filteredProducts.length} of {products.length} total products
+                    {filteredProducts.length} {t('products.of')} {products.length} {t('products.totalProducts')}
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8">
@@ -374,21 +377,21 @@ export default function Products() {
         </section>
 
         {/* CTA Section */}
-        <section className="py-20 bg-gradient-to-r from-blue-600 to-indigo-700 text-white">
+        <section className="brand-cta py-20 text-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-4xl mx-auto">
               <h2 className="text-3xl md:text-4xl font-bold mb-6">
-                Can't Find What You're Looking For?
+                {t('products.cta.title')}
               </h2>
               <p className="text-xl text-blue-100 mb-10 max-w-2xl mx-auto">
-                Contact our team to help you find the perfect uniform for your needs
+                {t('products.cta.description')}
               </p>
               <div className="flex flex-col sm:flex-row gap-6 justify-center">
                 <Link href="/schools" className="px-8 py-4 bg-yellow-400 text-gray-900 rounded-lg hover:bg-yellow-300 transition-colors font-semibold text-lg inline-block text-center transform hover:scale-105">
-                  Browse by School
+                  {t('products.cta.browseBySchool')}
                 </Link>
                 <Link href="/contact" className="px-8 py-4 bg-white bg-opacity-20 backdrop-blur text-white rounded-lg hover:bg-opacity-30 transition-colors font-semibold text-lg border border-white border-opacity-30 transform hover:scale-105">
-                  Contact Support
+                  {t('products.cta.contactSupport')}
                 </Link>
               </div>
               
@@ -398,8 +401,8 @@ export default function Products() {
                     <svg className="w-12 h-12 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                     </svg>
-                    <h3 className="font-semibold mb-2">Expert Help</h3>
-                    <p className="text-sm text-blue-100">Our team is ready to assist you</p>
+                    <h3 className="font-semibold mb-2">{t('products.cta.expertHelp')}</h3>
+                    <p className="text-sm text-blue-100">{t('products.cta.teamReady')}</p>
                   </div>
                 </div>
                 <div className="text-center">
@@ -407,8 +410,8 @@ export default function Products() {
                     <svg className="w-12 h-12 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <h3 className="font-semibold mb-2">Custom Orders</h3>
-                    <p className="text-sm text-blue-100">Special requests available</p>
+                    <h3 className="font-semibold mb-2">{t('products.cta.customOrders')}</h3>
+                    <p className="text-sm text-blue-100">{t('products.cta.specialRequests')}</p>
                   </div>
                 </div>
                 <div className="text-center">
@@ -416,8 +419,8 @@ export default function Products() {
                     <svg className="w-12 h-12 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <h3 className="font-semibold mb-2">Fast Delivery</h3>
-                    <p className="text-sm text-blue-100">Quick shipping nationwide</p>
+                    <h3 className="font-semibold mb-2">{t('products.cta.fastDelivery')}</h3>
+                    <p className="text-sm text-blue-100">{t('products.cta.quickShipping')}</p>
                   </div>
                 </div>
               </div>

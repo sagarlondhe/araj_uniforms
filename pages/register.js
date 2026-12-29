@@ -4,8 +4,10 @@ import Head from 'next/head'
 import Link from 'next/link'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
+import { useTranslation } from 'react-i18next'
 
 export default function Register() {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -32,13 +34,13 @@ export default function Register() {
 
     // Validation
     if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match')
+      setError(t('register.passwordsDoNotMatch'))
       setLoading(false)
       return
     }
 
     if (formData.password.length < 6) {
-      setError('Password must be at least 6 characters long')
+      setError(t('register.passwordTooShort'))
       setLoading(false)
       return
     }
@@ -59,7 +61,7 @@ export default function Register() {
       const data = await response.json()
 
       if (response.ok) {
-        setSuccess('Registration successful! Redirecting to login...')
+        setSuccess(t('register.registrationSuccessful'))
         
         // Store token and user data
         if (typeof window !== 'undefined') {
@@ -72,10 +74,10 @@ export default function Register() {
           router.push('/login')
         }, 1500)
       } else {
-        setError(data.message || 'Registration failed')
+        setError(data.message || t('register.registrationFailed'))
       }
     } catch (err) {
-      setError('Network error. Please try again.')
+      setError(t('register.networkError'))
     } finally {
       setLoading(false)
     }
@@ -84,24 +86,24 @@ export default function Register() {
   return (
     <>
       <Head>
-        <title>Register - Admin Dashboard</title>
-        <meta name="description" content="Create a new account" />
+        <title>{`${t('register.title')} ${t('register.subtitle')} | ${t('common.appName')}`}</title>
+        <meta name="description" content={t('register.description')} />
       </Head>
 
       <div className="min-h-screen bg-gray-50 flex flex-col">
         <Header />
         
         {/* Hero Section */}
-        <section className="relative bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-800 text-white overflow-hidden">
+        <section className="brand-hero">
           <div className="absolute inset-0 bg-black opacity-10"></div>
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
             <div className="text-center">
               <h1 className="text-4xl md:text-5xl font-bold mb-4">
-                Create
-                <span className="block text-yellow-300">Account</span>
+                {t('register.title')}
+                <span className="hero-highlight block">{t('register.subtitle')}</span>
               </h1>
               <p className="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
-                Join our admin team to manage schools, products, and orders
+                {t('register.description')}
               </p>
             </div>
           </div>
@@ -110,9 +112,9 @@ export default function Register() {
         {/* Form Section */}
         <section className="py-20 bg-gray-50 flex-grow">
           <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+            <div className="overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-medium">
               {/* Form Header */}
-              <div className="bg-gradient-to-r from-blue-600 to-indigo-700 px-8 py-6">
+              <div className="bg-[#1d376f] px-8 py-6">
                 <div className="text-center">
                   <div className="mx-auto h-16 w-16 flex items-center justify-center rounded-full bg-white bg-opacity-20 backdrop-blur mb-4">
                     <svg className="h-8 w-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -120,10 +122,10 @@ export default function Register() {
                     </svg>
                   </div>
                   <h2 className="text-2xl font-bold text-white">
-                    Join Our Team
+                    {t('register.joinTeam')}
                   </h2>
                   <p className="text-blue-100 mt-2">
-                    Create your admin account to get started
+                    {t('register.createAccountToStart')}
                   </p>
                 </div>
               </div>
@@ -152,7 +154,7 @@ export default function Register() {
                   <div className="space-y-5">
                     <div>
                       <label htmlFor="name" className="block text-sm font-semibold text-gray-700 mb-2">
-                        Full Name
+                        {t('register.fullName')}
                       </label>
                       <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -172,7 +174,7 @@ export default function Register() {
                             e.target.value = e.target.value.replace(/[^a-zA-Z\s]/g, '')
                           }}
                           className="appearance-none relative block w-full pl-10 pr-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm transition-colors"
-                          placeholder="Enter your full name"
+                          placeholder={t('register.fullNamePlaceholder')}
                           pattern="[a-zA-Z\s]{3,}"
                         />
                       </div>
@@ -180,7 +182,7 @@ export default function Register() {
 
                     <div>
                       <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-2">
-                        Email Address
+                        {t('register.email')}
                       </label>
                       <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -200,7 +202,7 @@ export default function Register() {
                             e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9@._-]/g, '')
                           }}
                           className="appearance-none relative block w-full pl-10 pr-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm transition-colors"
-                          placeholder="Enter your email address"
+                          placeholder={t('register.emailPlaceholder')}
                           pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
                         />
                       </div>
@@ -208,7 +210,7 @@ export default function Register() {
                     
                     <div>
                       <label htmlFor="password" className="block text-sm font-semibold text-gray-700 mb-2">
-                        Password
+                        {t('register.password')}
                       </label>
                       <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -225,14 +227,14 @@ export default function Register() {
                           value={formData.password}
                           onChange={handleChange}
                           className="appearance-none relative block w-full pl-10 pr-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm transition-colors"
-                          placeholder="Create a password (min 6 characters)"
+                          placeholder={t('register.passwordPlaceholder')}
                         />
                       </div>
                     </div>
 
                     <div>
                       <label htmlFor="confirmPassword" className="block text-sm font-semibold text-gray-700 mb-2">
-                        Confirm Password
+                        {t('register.confirmPassword')}
                       </label>
                       <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -249,7 +251,7 @@ export default function Register() {
                           value={formData.confirmPassword}
                           onChange={handleChange}
                           className="appearance-none relative block w-full pl-10 pr-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm transition-colors"
-                          placeholder="Confirm your password"
+                          placeholder={t('register.confirmPasswordPlaceholder')}
                         />
                       </div>
                     </div>
@@ -261,11 +263,11 @@ export default function Register() {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                       <div className="text-sm text-blue-700">
-                        <p className="font-medium mb-1">Password requirements:</p>
+                        <p className="font-medium mb-1">{t('register.passwordRequirements')}</p>
                         <ul className="list-disc list-inside space-y-1">
-                          <li>At least 6 characters long</li>
-                          <li>Contains letters and numbers</li>
-                          <li>Case sensitive</li>
+                          <li>{t('register.atLeast6Chars')}</li>
+                          <li>{t('register.containsLettersNumbers')}</li>
+                          <li>{t('register.caseSensitive')}</li>
                         </ul>
                       </div>
                     </div>
@@ -275,7 +277,7 @@ export default function Register() {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-semibold rounded-lg text-white bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 transform hover:scale-[1.02] shadow-lg"
+                      className="group relative flex w-full justify-center rounded-xl border border-transparent bg-primary-700 px-4 py-3 text-sm font-semibold text-white shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary-800 hover:shadow-medium focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {loading ? (
                         <>
@@ -283,14 +285,14 @@ export default function Register() {
                             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                           </svg>
-                          Creating account...
+                          {t('register.creatingAccount')}
                         </>
                       ) : (
                         <>
                           <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
                           </svg>
-                          Create Account
+                          {t('register.createAccount')}
                         </>
                       )}
                     </button>
@@ -301,16 +303,16 @@ export default function Register() {
                 <div className="mt-8 text-center space-y-3">
                   <div className="pt-4 border-t border-gray-200">
                     <p className="text-sm text-gray-600 mb-3">
-                      Already have an account?{' '}
+                      {t('register.alreadyHaveAccount')}{' '}
                       <Link href="/login" className="font-medium text-blue-600 hover:text-blue-500 transition-colors">
-                        Sign in
+                        {t('register.signIn')}
                       </Link>
                     </p>
                     <Link href="/" className="inline-flex items-center text-sm text-gray-600 hover:text-blue-600 transition-colors">
                       <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                       </svg>
-                      Back to Home
+                      {t('register.backToHome')}
                     </Link>
                   </div>
                 </div>
